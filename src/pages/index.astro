@@ -53,12 +53,15 @@ const featured = {
     text: "Our first liquid-fuelled rocket. Dragonslayer is a 6 inch liquid rocket with active roll control, built to fly at Launch Canada in August 2027 and make UBCO only the fourth Canadian student team to launch a liquid engine.",
 };
 
-// The countdown next to the featured project counts the days to this date.
-// Launch Canada has not announced its 2027 dates yet: this is an estimate based on 2026 (15–21 August).
-// Change it when the real start date is announced. After the date passes, the countdown shows countdownAfter.
-const countdownDate = "2027-08-15";
-const countdownLabel = "days to Launch Canada 2027";
-const countdownAfter = { number: "Aug 2027", label: "Launch Canada" };
+// The countdowns next to the featured project, side by side, soonest first.
+// date: the first day of the event, written as YYYY-MM-DD. label: what it counts down to.
+// after: what shows once the date has passed (or before the page's script runs).
+// Launch Canada has not announced its 2027 dates yet: its date is an estimate based on 2026 (15–21 August).
+// Change it when the real start date is announced.
+const countdowns = [
+    { date: "2027-05-14", label: "days to AEAC 2027", after: { number: "May 2027", label: "AEAC" } },
+    { date: "2027-08-15", label: "days to Launch Canada 2027", after: { number: "Aug 2027", label: "Launch Canada" } },
+];
 ---
 
 <Base title="UBCO Aerospace" drawLines>
@@ -155,7 +158,7 @@ const countdownAfter = { number: "Aug 2027", label: "Launch Canada" };
         <p class="lead" style="grid-column: 1 / span 8">We are a student-run organization at UBCO, dedicated to advancing knowledge and skills in aerospace engineering. Our club brings together passionate students to design, build, and launch UAVs and rockets.</p>
     </section>
 
-    <!-- Featured project and countdown: edit `featured` and `countdownDate` at the top of this file -->
+    <!-- Featured project and countdowns: edit `featured` and `countdowns` at the top of this file -->
     <section id="featured" class="grid-12 rule" style="padding-top: 72px; padding-bottom: 72px; row-gap: 48px; align-items: end">
         <h2 class="sr-only">Featured project: {featured.name}</h2>
         <a href={featured.href} class="featured-banner" style="grid-column: 1 / -1" aria-label={`${featured.name} project`}>
@@ -168,9 +171,13 @@ const countdownAfter = { number: "Aug 2027", label: "Launch Canada" };
             <p class="lead">{featured.text}</p>
             <a href={featured.href} style="font-size: 17px; font-weight: 700">Explore {featured.name} <span class="arrow" aria-hidden="true">→</span></a>
         </div>
-        <div class="countdown line-top thick" style="grid-column: 9 / span 4">
-            <p class="stat-number" data-countdown={countdownDate}>{countdownAfter.number}</p>
-            <p class="stat-label" data-countdown-label={countdownLabel}>{countdownAfter.label}</p>
+        <div class="countdowns" style="grid-column: 9 / span 4">
+            {countdowns.map((c) => (
+                <div class="countdown line-top thick">
+                    <p class="stat-number" data-countdown={c.date}>{c.after.number}</p>
+                    <p class="stat-label" data-countdown-label={c.label}>{c.after.label}</p>
+                </div>
+            ))}
         </div>
     </section>
 

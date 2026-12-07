@@ -424,11 +424,12 @@ about 800 px wide.
 - **Featured project:** edit `featured` near the top of `src/pages/index.astro`:
   its `name`, `href` (the project page), `text`, `banner` (the wide title picture
   on computers) and `bannerPhone` (a squarer picture for phones).
-- **Countdown:** set `countdownDate` near the top of `src/pages/index.astro` to
-  the start date of the next launch, written as `YYYY-MM-DD`, and
-  `countdownLabel` to what it counts down to. It is currently an estimate for
-  Launch Canada 2027 (15 August), because the real dates have not been announced:
-  update it when they are.
+- **Countdowns:** edit the `countdowns` list near the top of
+  `src/pages/index.astro`. Each one has a `date` (the first day of the event,
+  written as `YYYY-MM-DD`), a `label` (what it counts down to) and `after` (what
+  shows once the date has passed). Now: AEAC 2027 (14 May) and Launch Canada
+  2027. The Launch Canada date (15 August) is an estimate, because the real
+  dates have not been announced: update it when they are.
 
 **How the homepage changes on phones:** the menu folds into a "Menu" button, the
 division cards and the four gallery photos become rows you swipe sideways, and

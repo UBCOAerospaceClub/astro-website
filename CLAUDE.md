@@ -23,7 +23,7 @@ Every merge into `main` deploys the live site through `.github/workflows/deploy.
 ## Where things are
 
 - `src/layouts/base.astro` — header, menu and footer on every page.
-- `src/pages/index.astro` — homepage. The lists `divisions`, `executives`, `featured` and the `countdownDate` are at the top.
+- `src/pages/index.astro` — homepage. The lists `divisions`, `executives`, `featured` and `countdowns` are at the top.
 - `src/data/club.ts` — shared by several pages: `sponsors`, `sponsorPackage` (Google Drive link), `joinLink` (Rubric), `discordLink`, `email`.
 - `src/pages/sponsors.astro` — Sponsors page: the package link and sponsor logos (tiers live only in the package). `src/pages/join.astro` — Join page.
 - `src/components/DivisionPage.astro` — the shared design of the UAV, Rocketry and Fixed Wing pages.
