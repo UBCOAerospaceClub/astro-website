@@ -18,12 +18,14 @@ Every merge into `main` deploys the live site through `.github/workflows/deploy.
 - Lay out every section on the 12-column grid: the `grid-12` class (24 px gutters, 48 px side margins).
 - Separate sections with a 1 px red line (`rule` class). Use flat images: no rounded corners, no shadows.
 - No small uppercase "eyebrow" labels above headings. Use `sr-only` headings where a section has no visible title.
-- Every page must work at phone width (390 px). The `grid-12` class stacks its children below 760 px.
+- Every page must work at phone width (390 px). The `grid-12` class stacks its children below 760 px. On phones the header becomes a "Menu" button, and a `swipe-row` wrapper turns cards into a sideways-swiping row.
 
 ## Where things are
 
 - `src/layouts/base.astro` — header, menu and footer on every page.
-- `src/pages/index.astro` — homepage. The lists `divisions`, `executives` and `sponsors` are at the top.
+- `src/pages/index.astro` — homepage. The lists `divisions`, `executives`, `featured` and the `countdownDate` are at the top.
+- `src/data/club.ts` — shared by several pages: `sponsors`, `sponsorPackage` (Google Drive link), `joinLink` (Rubric), `discordLink`, `email`.
+- `src/pages/sponsors.astro` — Sponsors page: the package link and sponsor logos (tiers live only in the package). `src/pages/join.astro` — Join page.
 - `src/components/DivisionPage.astro` — the shared design of the UAV, Rocketry and Fixed Wing pages.
 - `src/pages/<division>/index.astro` — each division's text, hero picture and team leads.
 - `src/pages/<division>/projects/<project>/index.md` — one project page. Each one becomes a row on its division page.
@@ -31,7 +33,7 @@ Every merge into `main` deploys the live site through `.github/workflows/deploy.
 - `src/subteams/<division>/NN-name.md` — one subteam: `logo` (landscape, includes the name), up to 3 `images`, and text. NN sets the order.
 - `public/media/` — homepage video, poster and photos.
 - `public/<division>/subteams/<subteam>/` — subteam logos and photos.
-- `src/pages/gallery.astro` + `src/gallery/` — the Gallery page. Every photo in `src/gallery/` shows, in file-name order.
+- `src/pages/gallery.astro` + `src/gallery/` — the Gallery page. Every photo and video in `src/gallery/` shows, in file-name order. Videos: muted MP4, under ~10 s and ~5 MB, with an optional `NN-name.poster.jpg` still beside it.
 - `incoming/` — raw photos and videos waiting to be processed (ignored by git). Each folder has a `WHAT-GOES-HERE.txt`. On "process incoming": resize, move into place, update paths, move originals to `incoming/_done/`, then build.
 - `README.md` — the beginner's guide. Update it when you change how something is edited.
 

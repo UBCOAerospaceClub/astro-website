@@ -1,6 +1,9 @@
 ---
-// The Gallery page: every photo in src/gallery/, in file-name order (01-, 02-, ...).
+// The Gallery page: every photo and video in src/gallery/, in file-name order (01-, 02-, ...).
 // To add a photo, put a JPG or PNG in src/gallery/ (about 1600 px wide).
+// To add a video, put a short MP4 in src/gallery/ (muted, under ~10 seconds and ~5 MB). It plays on a loop.
+// A still picture shown before the video loads can sit beside it with the same name plus ".poster.jpg",
+// e.g. 39-launch.mp4 and 39-launch.poster.jpg.
 // No captions are shown. Each photo still needs a short description for screen readers and search engines:
 // it comes from the file name ("03-guardian-hand-launch.jpg" becomes "Guardian hand launch"),
 // unless the file is listed in `descriptions` below.
@@ -46,23 +49,40 @@ const descriptions: Record<string, string> = {
     "36-team-at-the-ground-station-tent.jpg": "Team members gathered around the ground station under a tent",
     "37-dragon-lady-rocket-diagram.jpg": "A labelled diagram of the Dragon Lady rocket for Launch Canada 2026",
     "38-dragon-lady-poster.jpg": "Dragon Lady poster: the pink rocket among dark shards, with its specifications",
+    "39-rocket-launch-from-above.mp4": "Drone view of a rocket leaving the launch rail on its trailer",
 };
 
-const files = import.meta.glob<{ default: ImageMetadata }>("../gallery/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}", { eager: true });
+const photoFiles = import.meta.glob<{ default: ImageMetadata }>(
+    ["../gallery/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}", "!../gallery/*.poster.*"], { eager: true });
+const videoFiles = import.meta.glob<string>("../gallery/*.{mp4,webm,MP4}", { eager: true, query: "?url", import: "default" });
+const posterFiles = import.meta.glob<string>("../gallery/*.poster.{jpg,jpeg,png}", { eager: true, query: "?url", import: "default" });
 
-const photos = await Promise.all(Object.entries(files)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(async ([path, file]) => {
-        const fileName = path.split("/").pop() ?? "";
-        const fromName = fileName
-            .replace(/\.[^.]+$/, "")   // drop the extension
-            .replace(/^\d+[-_ ]*/, "") // drop the leading number
-            .replace(/[-_]+/g, " ");
-        const description = descriptions[fileName] ?? fromName.charAt(0).toUpperCase() + fromName.slice(1);
-        // A large copy for the full-screen viewer
-        const full = await getImage({ src: file.default, width: Math.min(file.default.width, 2000) });
-        return { image: file.default, description, full: full.src };
-    }));
+const fileNameOf = (path: string) => path.split("/").pop() ?? "";
+// "03-guardian-hand-launch.jpg" becomes "Guardian hand launch", unless it's listed in `descriptions`
+function describe(fileName: string) {
+    const fromName = fileName
+        .replace(/\.[^.]+$/, "")   // drop the extension
+        .replace(/^\d+[-_ ]*/, "") // drop the leading number
+        .replace(/[-_]+/g, " ");
+    return descriptions[fileName] ?? fromName.charAt(0).toUpperCase() + fromName.slice(1);
+}
+
+type Item =
+    | { kind: "photo"; fileName: string; description: string; image: ImageMetadata; full: string }
+    | { kind: "video"; fileName: string; description: string; src: string; poster?: string };
+
+const photos: Item[] = await Promise.all(Object.entries(photoFiles).map(async ([path, file]) => {
+    // A large copy for the full-screen viewer
+    const full = await getImage({ src: file.default, width: Math.min(file.default.width, 2000) });
+    return { kind: "photo" as const, fileName: fileNameOf(path), description: describe(fileNameOf(path)), image: file.default, full: full.src };
+}));
+const videos: Item[] = Object.entries(videoFiles).map(([path, src]) => {
+    const fileName = fileNameOf(path);
+    const posterPath = Object.keys(posterFiles).find((p) => fileNameOf(p).startsWith(fileName.replace(/\.[^.]+$/, "") + ".poster."));
+    return { kind: "video" as const, fileName, description: describe(fileName), src, poster: posterPath ? posterFiles[posterPath] : undefined };
+});
+const items = [...photos, ...videos].sort((a, b) => a.fileName.localeCompare(b.fileName));
+const photoCount = photos.length;
 
 // Column widths repeat in this pattern (out of 12), so the page has a rhythm of wide and narrow photos.
 const pattern = [7, 5, 4, 4, 4, 5, 7, 6, 6];
@@ -72,26 +92,30 @@ const pattern = [7, 5, 4, 4, 4, 5, 7, 6, 6];
     <section class="grid-12 rule" style="padding-top: 72px; padding-bottom: 48px; row-gap: 24px">
         <h1 class="display" style="grid-column: 1 / -1">Gallery.</h1>
         <p class="hide-sm" style="grid-column: 10 / span 3; margin: 0; font-size: 15px; text-align: right; align-self: end">
-            {photos.length} photos
+            {photoCount} photos{videos.length > 0 && `, ${videos.length} ${videos.length === 1 ? "video" : "videos"}`}
         </p>
     </section>
 
     <section class="grid-12 rule" style="padding-top: 48px; padding-bottom: 72px; row-gap: 40px">
         <h2 class="sr-only">Photos</h2>
-        {photos.map((photo, i) => (
+        {items.map((item, i) => (
             <figure class="gallery-item" style={`grid-column: span ${pattern[i % pattern.length]}; margin: 0`}>
-                <button type="button" class="gallery-open" data-full={photo.full} aria-label={`Open larger: ${photo.description}`}>
-                    <span class="zoom-frame">
-                        <Image
-                            src={photo.image}
-                            alt={photo.description}
-                            widths={[640, 1000, 1600]}
-                            sizes="(max-width: 760px) 100vw, 60vw"
-                            class="media gallery-img"
-                            loading={i < 2 ? "eager" : "lazy"}
-                        />
-                    </span>
-                </button>
+                {item.kind === "photo" ? (
+                    <button type="button" class="gallery-open" data-full={item.full} aria-label={`Open larger: ${item.description}`}>
+                        <span class="zoom-frame">
+                            <Image
+                                src={item.image}
+                                alt={item.description}
+                                widths={[640, 1000, 1600]}
+                                sizes="(max-width: 760px) 100vw, 60vw"
+                                class="media gallery-img"
+                                loading={i < 2 ? "eager" : "lazy"}
+                            />
+                        </span>
+                    </button>
+                ) : (
+                    <video class="media gallery-img gallery-video" src={item.src} poster={item.poster} muted loop playsinline preload="none" aria-label={item.description}></video>
+                )}
             </figure>
         ))}
     </section>
@@ -159,4 +183,19 @@ const pattern = [7, 5, 4, 4, 4, 5, 7, 6, 6];
         if (e.key === "ArrowRight") show(current + 1);
     });
     dialog.addEventListener("close", () => buttons[current]?.focus());
+
+    // Videos play only while they are on screen, and not at all for visitors who ask for less motion.
+    const videos = document.querySelectorAll<HTMLVideoElement>(".gallery-video");
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+        const watcher = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                const video = entry.target as HTMLVideoElement;
+                if (entry.isIntersecting) video.play().catch(() => {});
+                else video.pause();
+            });
+        }, { threshold: 0.25 });
+        videos.forEach((video) => watcher.observe(video));
+    } else {
+        videos.forEach((video) => { video.controls = true; });
+    }
 </script>

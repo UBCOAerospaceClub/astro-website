@@ -1,0 +1,113 @@
+---
+// The Join page. The Rubric link, Discord link and email are in src/data/club.ts.
+// The subteam names come from the files in src/subteams/<division>/, so they stay up to date by themselves.
+import Base from "../layouts/base.astro";
+import { joinLink, discordLink, email } from "../data/club";
+
+const subteamFiles = import.meta.glob<{ frontmatter: { name: string } }>("../subteams/*/*.md", { eager: true });
+const subteamsOf = (division: string) =>
+    Object.entries(subteamFiles)
+        .filter(([path]) => path.includes(`/subteams/${division}/`))
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([, file]) => file.frontmatter.name);
+
+const divisions = [
+    { key: "uav", name: "UAV", href: "/uav", text: "Design, build and fly drones for competitions and research." },
+    { key: "rocketry", name: "Rocketry", href: "/rocketry", text: "Build and launch high-power rockets, from hybrid engines to our first liquid rocket." },
+    { key: "fixed-wing", name: "Fixed Wing", href: "/fixed-wing", text: "Design and fly fixed-wing aircraft, from aerodynamics to electronics." },
+].map((d) => ({ ...d, subteams: subteamsOf(d.key) }));
+
+const steps = [
+    { title: "Become a member", text: "Sign up for a club membership on Rubric.", link: { href: joinLink, label: "Sign up on Rubric ↗" } },
+    { title: "Join the Discord", text: "Our Discord is where meetings, build sessions and launches are announced.", link: { href: discordLink, label: "Join the server ↗" } },
+    { title: "Pick a team", text: "Choose a division and a subteam that interests you, and come to a meeting." },
+];
+---
+
+<Base title="Join — UBCO Aerospace" current="join">
+    <section class="grid-12 rule" style="padding-top: 72px; padding-bottom: 48px; row-gap: 40px">
+        <h1 class="display" style="grid-column: 1 / -1">Join the team.</h1>
+        <p class="lead" style="grid-column: 1 / span 8">Interested in aerospace engineering, rocketry, or drones? We welcome students of all backgrounds and skill levels.</p>
+        <div class="join-actions" style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center">
+            <a href={joinLink} class="btn">Become a member <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+    </section>
+
+    <!-- How to join -->
+    <section class="grid-12 rule" style="padding-top: 48px; padding-bottom: 72px; row-gap: 32px">
+        <h2 class="title-lg" style="grid-column: 1 / -1">How to join</h2>
+        <ol class="join-steps" style="grid-column: 1 / -1">
+            {steps.map((step) => (
+                <li>
+                    <h3 class="join-step-title">{step.title}</h3>
+                    <p class="join-step-text">{step.text}</p>
+                    {step.link && <a href={step.link.href} class="join-step-link">{step.link.label}</a>}
+                </li>
+            ))}
+        </ol>
+    </section>
+
+    <!-- Divisions and their subteams -->
+    <section class="grid-12 rule" style="padding-top: 48px; padding-bottom: 72px; row-gap: 32px">
+        <h2 class="title-lg" style="grid-column: 1 / -1">Find your team</h2>
+        {divisions.map((d, i) => (
+            <div class="line-top thick" style={`grid-column: ${1 + i * 4} / span 4; padding-top: 20px; display: flex; flex-direction: column; gap: 16px`}>
+                <h3 class="title-md" style="margin: 0; font-size: clamp(36px, 3.6vw, 52px)"><a href={d.href}>{d.name}</a></h3>
+                <p style="margin: 0; font-size: 17px; line-height: 1.4; max-width: 340px">{d.text}</p>
+                {d.subteams.length > 0 && (
+                    <ul class="join-subteams">
+                        {d.subteams.map((name) => <li><a href={`${d.href}#subteams`}>{name}</a></li>)}
+                    </ul>
+                )}
+            </div>
+        ))}
+    </section>
+
+    <!-- Questions -->
+    <section class="grid-12 rule" style="padding-top: 48px; padding-bottom: 80px; row-gap: 32px">
+        <h2 class="title-lg" style="grid-column: 1 / -1">Questions</h2>
+        <div style="grid-column: 1 / span 7">
+            <details class="faq">
+                <summary>Do I need experience?</summary>
+                <p>No. We welcome students of all backgrounds and skill levels, and you will learn by working alongside experienced members.</p>
+            </details>
+            <details class="faq">
+                <summary>Do I have to study engineering?</summary>
+                <p>No. Our teams need people with all kinds of skills, from design and software to operations.</p>
+            </details>
+        </div>
+        <div style="grid-column: 9 / span 4">
+            <p style="margin: 0 0 18px; font-size: 17px; line-height: 1.4">Anything else? Ask us on Discord or by email.</p>
+            <a href={discordLink} class="list-row"><span>Discord</span><span>Join the server ↗</span></a>
+            <a href={`mailto:${email}`} class="list-row" style="border-bottom: 1px solid var(--color-brand-red)"><span>Email</span><span class="join-email">{email}</span></a>
+        </div>
+    </section>
+</Base>
+
+<style is:global>
+    .join-steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .join-steps li { display: flex; flex-direction: column; gap: 12px; }
+    .join-step-title { margin: 0; font-size: clamp(28px, 2.8vw, 40px); line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
+    .join-step-text { margin: 0; font-size: 17px; line-height: 1.4; max-width: 340px; }
+    .join-step-link { font-size: 17px; font-weight: 700; margin-top: 4px; }
+
+    .join-subteams { margin: 8px 0 0; padding: 0; list-style: none; font-size: 15px; }
+    .join-subteams li { border-top: 1px solid rgba(255, 59, 47, 0.4); }
+    .join-subteams a { display: block; padding: 10px 0; }
+
+    .faq { border-top: 1px solid var(--color-brand-red); }
+    .faq:last-child { border-bottom: 1px solid var(--color-brand-red); }
+    .faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; font-size: 22px; font-weight: 700; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; color: var(--color-brand-red); }
+    .faq[open] summary::after { content: "−"; }
+    @media (hover: hover) { .faq summary:hover { color: var(--color-brand-red); } }
+    .faq p { margin: 0 0 20px; font-size: 17px; line-height: 1.4; max-width: 560px; }
+
+    @media (max-width: 760px) {
+        .join-actions .btn { flex: 1 1 100%; text-align: center; }
+        .join-steps { grid-template-columns: 1fr; gap: 32px; }
+        .faq summary { font-size: 19px; }
+        .join-email { font-size: 15px; }
+    }
+</style>

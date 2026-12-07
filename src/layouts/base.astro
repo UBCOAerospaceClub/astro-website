@@ -2,7 +2,7 @@
 import '../styles/global.css';
 
 // title: the text in the browser tab.
-// current: which division page this is ("uav", "rocketry" or "fixed-wing"), to underline it in the menu.
+// current: which page this is ("uav", "rocketry", "fixed-wing", "gallery", "sponsors" or "join"), to underline it in the menu.
 // drawLines: set to true to make the red lines draw across as they scroll into view (used on the homepage).
 const { title = "UBCO Aerospace", current = "", drawLines = false } = Astro.props;
 
@@ -12,7 +12,7 @@ const navLinks = [
     { href: "/rocketry", label: "Rocketry", key: "rocketry" },
     { href: "/fixed-wing", label: "Fixed Wing", key: "fixed-wing" },
     { href: "/gallery", label: "Gallery", key: "gallery" },
-    { href: "/#sponsors", label: "Sponsors" },
+    { href: "/sponsors", label: "Sponsors", key: "sponsors" },
     { href: "/#contact", label: "Contact" },
 ];
 ---
@@ -52,12 +52,16 @@ const navLinks = [
         </script>
     </head>
     <body>
-        <header id="top" class="grid-12 rule" style="padding-top: 24px; padding-bottom: 24px; align-items: center">
+        <header id="top" class="grid-12 rule site-header" style="padding-top: 24px; padding-bottom: 24px; align-items: center">
             <!-- The club logo. File: public/media/logos/ubco-aerospace-wordmark.png -->
             <a href="/" class="site-logo" style="grid-column: 1 / span 3">
                 <img src="/media/logos/ubco-aerospace-wordmark.png" alt="UBCO Aerospace" width="1200" height="162" />
             </a>
-            <nav aria-label="Main" style="grid-column: 4 / span 9; display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 15px; justify-content: flex-end">
+            <!-- On phones the menu is hidden behind this button and opens full screen -->
+            <button type="button" class="menu-toggle" aria-controls="site-nav" aria-expanded="false">
+                <span class="menu-toggle-open">Menu</span><span class="menu-toggle-close">Close ×</span>
+            </button>
+            <nav id="site-nav" class="site-nav" aria-label="Main">
                 {navLinks.map((link) => (
                     <a
                         href={link.href}
@@ -65,7 +69,7 @@ const navLinks = [
                         style={link.key === current ? "font-weight: 700; text-decoration: underline; text-underline-offset: 6px" : ""}
                     >{link.label}</a>
                 ))}
-                <a href="/#join" style="font-weight: 700">Join Us <span class="arrow" aria-hidden="true">→</span></a>
+                <a href="/join" aria-current={current === "join" ? "page" : undefined} style="font-weight: 700">Join Us <span class="arrow" aria-hidden="true">→</span></a>
             </nav>
         </header>
 
@@ -79,6 +83,25 @@ const navLinks = [
         </footer>
 
         <script is:inline>
+            // Phone menu: the "Menu" button opens the menu full screen; "Close", Esc or choosing a link closes it.
+            (function () {
+                var header = document.querySelector(".site-header");
+                var button = header && header.querySelector(".menu-toggle");
+                if (!button) return;
+                function setOpen(open) {
+                    header.classList.toggle("menu-open", open);
+                    button.setAttribute("aria-expanded", open ? "true" : "false");
+                    document.documentElement.classList.toggle("menu-lock", open);
+                }
+                button.addEventListener("click", function () { setOpen(!header.classList.contains("menu-open")); });
+                header.querySelectorAll(".site-nav a").forEach(function (a) { a.addEventListener("click", function () { setOpen(false); }); });
+                document.addEventListener("keydown", function (e) {
+                    if (e.key === "Escape" && header.classList.contains("menu-open")) { setOpen(false); button.focus(); }
+                });
+                // Close it if the screen is turned or widened past phone size
+                window.matchMedia("(min-width: 761px)").addEventListener("change", function (m) { if (m.matches) setOpen(false); });
+            })();
+
             // Draw each red line (.rule and .line-top) the first time it scrolls into view.
             (function () {
                 var lines = document.querySelectorAll(".rule, .line-top");

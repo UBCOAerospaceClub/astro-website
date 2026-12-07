@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/base.astro";
+import { sponsors, discordLink, email } from "../data/club";
 
 // The three divisions shown on the homepage.
 // logo (optional): a PNG in public/media/logos/, e.g. "/media/logos/uav.png". It shows instead of the name.
@@ -40,35 +41,24 @@ const executives: { name: string; role: string; photo: string }[] = [
     { name: "Joel Geake", role: "Director of Rocketry", photo: "/leadership-pictures/joel-geake.jpg" },
 ];
 
-// Sponsors, in alphabetical order. Logos are in public/sponsor-logos/ and show on a white tile.
-// Add "href" to link a sponsor to its website. Without a logo, the sponsor's name shows instead.
-const sponsors: { name: string; logo?: string; href?: string }[] = [
-    { name: "Amrize", logo: "/sponsor-logos/Amrize.png" },
-    { name: "ANSYS", logo: "/sponsor-logos/ANSYS.png" },
-    { name: "Applied Industrial Technologies", logo: "/sponsor-logos/AppliedIndustrialTechnologies.jpg" },
-    { name: "avmax", logo: "/sponsor-logos/avmax.jpg" },
-    { name: "Coast Ropes and Rescue", logo: "/sponsor-logos/CoastRopesAndRescue.png" },
-    { name: "Command Industries", logo: "/sponsor-logos/CommandIndustries.png" },
-    { name: "Contrail Rockets", logo: "/sponsor-logos/ContrailRockets.jpg" },
-    { name: "CubePilot", logo: "/sponsor-logos/Cubepilot_dark.png" },
-    { name: "Gen3Speed", logo: "/sponsor-logos/Gen3Speed.png" },
-    { name: "KF Aerospace", logo: "/sponsor-logos/KFAerospace.png" },
-    { name: "KonKast", logo: "/sponsor-logos/KonKast.png" },
-    { name: "PiShop", logo: "/sponsor-logos/PiShop.png" },
-    { name: "Radxa", logo: "/sponsor-logos/radxa.png" },
-    { name: "RFDesign", logo: "/sponsor-logos/RFDesign.jpg" },
-    { name: "Ripstop By The Roll", logo: "/sponsor-logos/RipstopByTheRoll.png" },
-    { name: "RobotShop", logo: "/sponsor-logos/RobotShop.jpg", href: "https://www.robotshop.com/" },
-    { name: "Rocket Propulsion Analysis", logo: "/sponsor-logos/RocketPropulsionAnalysis.png" },
-    { name: "SEEBE", logo: "/sponsor-logos/SEEBE.png" },
-    { name: "SKYTRAC", logo: "/sponsor-logos/SKYTRAC.png" },
-    { name: "SOE", logo: "/sponsor-logos/SOE.png" },
-    { name: "Stolairus", logo: "/sponsor-logos/Stolairus.jpg" },
-    { name: "T-Motor", logo: "/sponsor-logos/tmotor.png" },
-    { name: "UBCPAF", logo: "/sponsor-logos/UBCPAF.png" },
-];
+// Sponsors, the join link, Discord and email are in src/data/club.ts (they are shared with other pages).
 
-const joinLink = "https://campus.hellorubric.com/?tab=memberships&s=7852";
+// The featured project, shown below the About text.
+// banner: the wide title image on computers. bannerPhone: the picture shown on phones instead.
+const featured = {
+    name: "Dragonslayer",
+    href: "/rocketry/projects/dragonslayer",
+    banner: "/rocketry/projects/dragonslayer/header.png",
+    bannerPhone: "/rocketry/projects/dragonslayer/thumbnail.png",
+    text: "Our first liquid-fuelled rocket. Dragonslayer is a 6 inch liquid rocket with active roll control, built to fly at Launch Canada in August 2027 and make UBCO only the fourth Canadian student team to launch a liquid engine.",
+};
+
+// The countdown next to the featured project counts the days to this date.
+// Launch Canada has not announced its 2027 dates yet: this is an estimate based on 2026 (15–21 August).
+// Change it when the real start date is announced. After the date passes, the countdown shows countdownAfter.
+const countdownDate = "2027-08-15";
+const countdownLabel = "days to Launch Canada 2027";
+const countdownAfter = { number: "Aug 2027", label: "Launch Canada" };
 ---
 
 <Base title="UBCO Aerospace" drawLines>
@@ -76,10 +66,10 @@ const joinLink = "https://campus.hellorubric.com/?tab=memberships&s=7852";
     <!-- Hero: a muted video loop plays behind the headline.
          To change the video, replace public/media/hero-loop.mp4 (keep it under ~10 seconds and a few MB)
          and public/media/hero-poster.jpg (the still picture shown before the video loads). -->
-    <section class="grid-12 rule" style="position: relative; overflow: hidden; min-height: min(86vh, 860px); align-content: end; padding-top: 96px; padding-bottom: 72px">
+    <section class="grid-12 rule hero" style="position: relative; overflow: hidden; min-height: min(86vh, 860px); align-content: end; padding-top: 96px; padding-bottom: 72px">
         <video
             id="hero-video"
-            class="media bleed"
+            class="media bleed hero-video"
             style="position: absolute; inset: 0"
             src="/media/hero-loop.mp4"
             poster="/media/hero-poster.jpg"
@@ -88,12 +78,12 @@ const joinLink = "https://campus.hellorubric.com/?tab=memberships&s=7852";
         ></video>
         <div aria-hidden="true" class="bleed" style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.25) 65%)"></div>
 
-        <h1 class="display hero-title" style="position: relative; grid-column: 1 / span 8"><span class="reveal-line"><span>Exploring</span></span><span class="reveal-line"><span>Flight and</span></span><span class="reveal-line"><span>Beyond.</span></span></h1>
+        <h1 class="display hero-title" style="position: relative; grid-column: 1 / span 8"><span class="reveal-line"><span>Pushing</span></span><span class="reveal-line"><span>the limits.</span></span></h1>
         <!-- The club's arrow logo, across from the headline. File: public/media/logos/ubco-aerospace-arrow.png -->
         <img src="/media/logos/ubco-aerospace-arrow.png" alt="" aria-hidden="true" class="hero-arrow" width="1200" height="488" />
-        <p class="reveal-after" style="position: relative; grid-column: 1 / span 6; margin: 56px 0 0; font-size: 28px; line-height: 1.2; letter-spacing: -0.01em">UAVs / Fixed-Wings / Rocketry</p>
-        <div class="reveal-after" style="position: relative; grid-column: 10 / span 3; margin-top: 56px; display: flex; justify-content: flex-end; align-items: flex-end">
-            <a href="#join" class="btn">Join the Team <span class="arrow" aria-hidden="true">→</span></a>
+        <p class="reveal-after hero-sub" style="position: relative; grid-column: 1 / span 6; margin: 56px 0 0; font-size: 28px; line-height: 1.2; letter-spacing: -0.01em">UAV / Fixed-Wing / Rocketry</p>
+        <div class="reveal-after hero-cta" style="position: relative; grid-column: 10 / span 3; margin-top: 56px; display: flex; justify-content: flex-end; align-items: flex-end">
+            <a href="/join" class="btn">Join the Team <span class="arrow" aria-hidden="true">→</span></a>
         </div>
     </section>
     <script is:inline>
@@ -110,9 +100,30 @@ const joinLink = "https://campus.hellorubric.com/?tab=memberships&s=7852";
         <p class="lead" style="grid-column: 4 / span 8">We are a student-run organization at UBCO, dedicated to advancing knowledge and skills in aerospace engineering. Our club brings together passionate students to design, build, and launch UAVs and rockets.</p>
     </section>
 
+    <!-- Featured project and countdown: edit `featured` and `countdownDate` at the top of this file -->
+    <section id="featured" class="grid-12 rule" style="padding-top: 72px; padding-bottom: 72px; row-gap: 48px; align-items: end">
+        <h2 class="sr-only">Featured project: {featured.name}</h2>
+        <a href={featured.href} class="featured-banner" style="grid-column: 1 / -1" aria-label={`${featured.name} project`}>
+            <picture>
+                <source media="(max-width: 760px)" srcset={featured.bannerPhone} />
+                <img src={featured.banner} alt={featured.name} loading="lazy" />
+            </picture>
+        </a>
+        <div style="grid-column: 1 / span 7; display: flex; flex-direction: column; gap: 28px">
+            <p class="lead">{featured.text}</p>
+            <a href={featured.href} style="font-size: 17px; font-weight: 700">Explore {featured.name} <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <div class="countdown line-top thick" style="grid-column: 9 / span 4">
+            <p class="stat-number" data-countdown={countdownDate}>{countdownAfter.number}</p>
+            <p class="stat-label" data-countdown-label={countdownLabel}>{countdownAfter.label}</p>
+        </div>
+    </section>
+
     <!-- Divisions -->
     <section id="divisions" class="grid-12 rule" style="padding-top: 48px; padding-bottom: 72px; row-gap: 40px">
         <h2 class="sr-only">Divisions</h2>
+        <!-- On phones the cards sit side by side and swipe left/right -->
+        <div class="swipe-row">
         {divisions.map((d, i) => (
             <a href={d.href} class="line-top thick" style={`grid-column: ${1 + i * 4} / span 4; display: flex; flex-direction: column; gap: 20px; padding-top: 20px`}>
                 <span class="zoom-frame"><img src={d.image} alt="" class="media" style="aspect-ratio: 4 / 3; height: auto" loading="lazy" /></span>
@@ -125,6 +136,7 @@ const joinLink = "https://campus.hellorubric.com/?tab=memberships&s=7852";
                 <span style="font-size: 15px; font-weight: 700">Explore <span class="arrow" aria-hidden="true">→</span></span>
             </a>
         ))}
+        </div>
     </section>
 
     <!-- Executive team: edit the `executives` list at the top of this file -->
@@ -148,6 +160,8 @@ const joinLink = "https://campus.hellorubric.com/?tab=memberships&s=7852";
     <!-- Gallery: to change a picture, put a new file in public/media/ and change its src below. Each photo links to its project page. -->
     <section id="gallery" class="grid-12 rule" style="padding-top: 48px; padding-bottom: 72px; row-gap: 40px">
         <h2 class="sr-only">Gallery</h2>
+        <!-- On phones the four photos sit side by side and swipe left/right -->
+        <div class="swipe-row gallery-row">
         <figure style="grid-column: 1 / span 4; margin: 0; display: flex; flex-direction: column; justify-content: space-between">
             <a href="/uav/projects/jellyfish-II-2025" class="zoom-frame" aria-label="Jellyfish II 2025 project"><img src="/media/gallery-jellyfish-2025.jpg" alt="The Jellyfish II drone in flight, carrying a load on a line" class="media" style="aspect-ratio: 3 / 4; height: auto" loading="lazy" /></a>
         </figure>
@@ -160,6 +174,7 @@ const joinLink = "https://campus.hellorubric.com/?tab=memberships&s=7852";
         <figure style="grid-column: 7 / span 6; margin: 0">
             <a href="/uav/projects/jellyfish-II-2026" class="zoom-frame" aria-label="Jellyfish II 2026 project"><img src="/media/gallery-jellyfish-2026.jpg" alt="The Jellyfish II drone hovers over a dry hillside" class="media" style="aspect-ratio: 3 / 2; height: auto" loading="lazy" /></a>
         </figure>
+        </div>
         <a href="/gallery" class="title-md line-top thick" style="grid-column: 1 / -1; padding-top: 16px; display: flex; justify-content: space-between">
             <span>Full gallery</span><span class="arrow" aria-hidden="true">→</span>
         </a>
@@ -170,16 +185,23 @@ const joinLink = "https://campus.hellorubric.com/?tab=memberships&s=7852";
         <h2 class="sr-only">Our Sponsors</h2>
         <div class="grid-12" style="padding-top: 48px; padding-bottom: 40px">
             <p style="grid-column: 1 / span 6; margin: 0; font-size: 24px; line-height: 1.3">We are grateful for the support of our sponsors who help make our projects possible.</p>
+            <a href="/sponsors" class="sponsor-cta" style="grid-column: 9 / span 4; align-self: end; justify-self: end; font-size: 17px; font-weight: 700">Become a sponsor <span class="arrow" aria-hidden="true">→</span></a>
         </div>
+        <!-- On computers the logos sit in a grid. On phones they move past in one strip
+             (the second copy of the list only exists to make the strip loop without a gap). -->
         <div class="grid-12 sponsors-logos" style="padding-top: 48px; padding-bottom: 64px">
-            <ul class="sponsor-grid" style="grid-column: 1 / -1">
-                {sponsors.map((s) => {
-                    const inner = s.logo
-                        ? <span class="sponsor-tile"><img src={s.logo} alt={s.name} loading="lazy" /></span>
-                        : <span class="sponsor-name">{s.name}</span>;
-                    return <li>{s.href ? <a href={s.href} aria-label={`${s.name} (website)`}>{inner}</a> : inner}</li>;
-                })}
-            </ul>
+            <div class="sponsor-track">
+                {[false, true].map((copy) => (
+                    <ul class:list={["sponsor-grid", { "sponsor-copy": copy }]} style="grid-column: 1 / -1" aria-hidden={copy ? "true" : undefined}>
+                        {sponsors.map((s) => {
+                            const inner = s.logo
+                                ? <span class="sponsor-tile"><img src={s.logo} alt={copy ? "" : s.name} loading="lazy" /></span>
+                                : <span class="sponsor-name">{s.name}</span>;
+                            return <li>{s.href ? <a href={s.href} aria-label={`${s.name} (website)`} tabindex={copy ? -1 : undefined}>{inner}</a> : inner}</li>;
+                        })}
+                    </ul>
+                ))}
+            </div>
         </div>
     </section>
 
@@ -188,13 +210,47 @@ const joinLink = "https://campus.hellorubric.com/?tab=memberships&s=7852";
         <div id="join" style="grid-column: 1 / span 6; display: flex; flex-direction: column; gap: 28px">
             <h2 class="sr-only">Join Us</h2>
             <p class="lead">Interested in aerospace engineering, rocketry, or drones? We welcome students of all backgrounds and skill levels.</p>
-            <a href={joinLink} class="btn" style="align-self: flex-start">Join the Team <span class="arrow" aria-hidden="true">→</span></a>
+            <a href="/join" class="btn" style="align-self: flex-start">Join the Team <span class="arrow" aria-hidden="true">→</span></a>
         </div>
         <div id="contact" style="grid-column: 8 / span 5">
             <h2 class="sr-only">Contact</h2>
-            <a href="https://discord.gg/m75kG64EpB" class="list-row"><span>Discord</span><span>Join the server ↗</span></a>
-            <a href="mailto:ubcoaerospace@gmail.com" class="list-row" style="border-bottom: 1px solid var(--color-brand-red)"><span>Email</span><span>ubcoaerospace@gmail.com</span></a>
+            <a href={discordLink} class="list-row"><span>Discord</span><span>Join the server ↗</span></a>
+            <a href={`mailto:${email}`} class="list-row" style="border-bottom: 1px solid var(--color-brand-red)"><span>Email</span><span>{email}</span></a>
             <p style="margin: 18px 0 0; font-size: 15px">Follow us on Instagram, YouTube, and LinkedIn.</p>
         </div>
     </section>
+
+    <script is:inline>
+        // Countdown: the number of whole days until the date in data-countdown (in the visitor's time zone).
+        document.querySelectorAll("[data-countdown]").forEach(function (el) {
+            var parts = el.getAttribute("data-countdown").split("-");
+            var target = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+            var days = Math.ceil((target - new Date()) / 86400000);
+            if (days > 0) {
+                el.innerHTML = "<span data-count=\"" + days + "\">" + days.toLocaleString("en-US") + "</span>";
+                var label = el.parentNode.querySelector("[data-countdown-label]");
+                if (label) label.textContent = label.getAttribute("data-countdown-label");
+            }
+        });
+
+        // The countdown number counts up from 0 the first time it scrolls into view (not for visitors who ask for less motion).
+        (function () {
+            var els = document.querySelectorAll("[data-count]");
+            if (!document.documentElement.classList.contains("anim") || !("IntersectionObserver" in window)) return;
+            function run(el) {
+                var end = +el.getAttribute("data-count"), start = performance.now(), ms = 1400;
+                (function step(now) {
+                    var t = Math.min(1, (now - start) / ms), eased = 1 - Math.pow(1 - t, 3);
+                    el.textContent = Math.round(end * eased).toLocaleString("en-US");
+                    if (t < 1) requestAnimationFrame(step);
+                })(start);
+            }
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) { run(entry.target); observer.unobserve(entry.target); }
+                });
+            }, { threshold: 0.6 });
+            els.forEach(function (el) { el.textContent = "0"; observer.observe(el); });
+        })();
+    </script>
 </Base>
