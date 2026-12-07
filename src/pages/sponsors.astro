@@ -1,0 +1,101 @@
+---
+// The Sponsors page.
+// The sponsor list, the email address and the sponsorship package link are in src/data/club.ts.
+// The sponsorship tiers are only in the package, not on this page.
+import Base from "../layouts/base.astro";
+import { sponsors, sponsorPackage, email } from "../data/club";
+
+---
+
+<Base title="Sponsors — UBCO Aerospace" current="sponsors">
+    <section class="grid-12 rule" style="padding-top: 72px; padding-bottom: 48px; row-gap: 40px">
+        <h1 class="display" style="grid-column: 1 / -1">Sponsors.</h1>
+        <p class="lead" style="grid-column: 1 / span 8">Our sponsors make it possible for students to design, build and fly rockets, drones and aircraft. Your support puts your name on our vehicles, at competitions like Launch Canada, and in front of the next generation of engineers.</p>
+        <div class="sponsor-actions" style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center">
+            <a href={sponsorPackage} class="btn" target="_blank" rel="noopener">Sponsorship package <span class="arrow" aria-hidden="true">→</span></a>
+            <a href={`mailto:${email}?subject=Sponsoring%20UBCO%20Aerospace`} data-copy-email={email} style="font-size: 17px; font-weight: 700">Email {email} <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+    </section>
+
+    <!-- How to help -->
+    <section class="grid-12 rule" style="padding-top: 48px; padding-bottom: 72px; row-gap: 32px">
+        <h2 class="title-lg" style="grid-column: 1 / -1">How you can help</h2>
+        <div class="line-top thick" style="grid-column: 1 / span 6; padding-top: 20px">
+            <h3 class="help-title">Monetary support</h3>
+        </div>
+        <div class="line-top thick" style="grid-column: 7 / span 6; padding-top: 20px">
+            <h3 class="help-title">In-kind support</h3>
+        </div>
+    </section>
+
+    <!-- Current sponsors: the list is in src/data/club.ts -->
+    <section class="rule">
+        <div class="grid-12" style="padding-top: 48px; padding-bottom: 40px">
+            <h2 class="title-lg" style="grid-column: 1 / span 8">Our sponsors</h2>
+            <p class="hide-sm" style="grid-column: 10 / span 3; margin: 0; font-size: 15px; text-align: right; align-self: end">{sponsors.length} sponsors</p>
+        </div>
+        <div class="grid-12 sponsor-wall" style="padding-top: 48px; padding-bottom: 64px">
+            <ul class="sponsor-grid" style="grid-column: 1 / -1">
+                {sponsors.map((s) => {
+                    const inner = s.logo
+                        ? <span class="sponsor-tile"><img src={s.logo} alt={s.name} loading="lazy" /></span>
+                        : <span class="sponsor-name">{s.name}</span>;
+                    return <li>{s.href ? <a href={s.href} aria-label={`${s.name} (website)`}>{inner}</a> : inner}</li>;
+                })}
+            </ul>
+        </div>
+    </section>
+
+    <!-- Closing call to action -->
+    <section class="grid-12 rule" style="padding-top: 48px; padding-bottom: 80px; row-gap: 32px; align-items: end">
+        <p class="lead" style="grid-column: 1 / span 7">Interested in supporting the team? We would love to hear from you.</p>
+        <div class="touch-cta" style="grid-column: 9 / span 4; display: flex; flex-direction: column; align-items: flex-end; gap: 12px">
+            <a href={`mailto:${email}?subject=Sponsoring%20UBCO%20Aerospace`} class="btn" data-copy-email={email}>Get in touch <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+    </section>
+</Base>
+
+<script is:inline>
+    // The email links open the visitor's email app. Many people have no email app set up
+    // (they use Gmail in the browser), so the click also copies the address and says so.
+    document.querySelectorAll("[data-copy-email]").forEach(function (link) {
+        link.addEventListener("click", function () {
+            var address = link.getAttribute("data-copy-email");
+            // The message appears just below the link that was clicked
+            var status = link.parentNode.querySelector(".email-copied");
+            if (!status) {
+                status = document.createElement("p");
+                status.className = "email-copied";
+                status.setAttribute("role", "status");
+                link.parentNode.appendChild(status);
+            }
+            function show(text) { if (status) status.textContent = text; }
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(address).then(
+                    function () { show("Our email address, " + address + ", is copied. Paste it into your email."); },
+                    function () { show("Email us at " + address); }
+                );
+            } else {
+                show("Email us at " + address);
+            }
+        });
+    });
+</script>
+
+<style is:global>
+    .help-title { margin: 0; font-size: clamp(28px, 2.8vw, 40px); line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
+
+    .email-copied { flex-basis: 100%; margin: 0; font-size: 15px; line-height: 1.4; }
+
+    /* The logos sit on a white band, like the homepage */
+    .sponsor-wall { background: #fff; color: #000; }
+    .sponsor-wall a:focus-visible { outline-color: var(--color-brand-red); }
+
+    @media (max-width: 760px) {
+        .sponsor-actions .btn { flex: 1 1 100%; text-align: center; }
+        .touch-cta { align-items: stretch !important; }
+        .touch-cta .btn { text-align: center; }
+        .sponsor-wall .sponsor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+        .sponsor-wall .sponsor-tile { height: 80px; }
+    }
+</style>

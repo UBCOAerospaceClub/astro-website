@@ -159,6 +159,8 @@ astro-website/
 │   │   └── project.astro         ← The shared "frame" of project pages
 │   ├── components/
 │   │   └── DivisionPage.astro    ← The shared design of the three division pages
+│   ├── data/
+│   │   └── club.ts               ← Sponsors, the sponsorship package, join link, Discord and email
 │   └── styles/                   ← Colors, fonts, and animation settings
 ├── public/                       ← 📦 Shared files (images, videos, logos, icons)
 │   ├── sponsor-logos/            ← Sponsor logo images
@@ -301,7 +303,7 @@ opens a full project write-up.
    example, on the homepage you can search for the line:
 
    ```
-   <p style="position: relative; grid-column: 1 / span 6; ...">UAVs / Fixed-Wings / Rocketry</p>
+   <p style="position: relative; grid-column: 1 / span 6; ...">UAV / Fixed-Wing / Rocketry</p>
    ```
 
    The text inside the `>` `</p>` tags is what visitors see. Change it and
@@ -323,10 +325,13 @@ opens a full project write-up.
 
 ### Task C — Add a new sponsor
 
+Sponsors show in two places: the homepage and the Sponsors page (`/sponsors`).
+Both read the same list, so you only change it once.
+
 1. Put the sponsor's logo in the `public/sponsor-logos/` folder. A PNG works
    best. The logo shows on a white tile, so a dark or coloured logo is fine.
-2. Open `src/pages/index.astro`.
-3. Near the top, find the list called `sponsors`. It is in alphabetical order.
+2. Open `src/data/club.ts`.
+3. Find the list called `sponsors`. It is in alphabetical order.
 4. Add a new line in the right place, for example:
 
    ```
@@ -390,8 +395,21 @@ about 800 px wide.
 - **Division page design:** the shared design of the UAV, Rocketry and Fixed
   Wing pages is in `src/components/DivisionPage.astro`. Each division's own
   text is in its `index.astro` file.
+- **Featured project:** edit `featured` near the top of `src/pages/index.astro`:
+  its `name`, `href` (the project page), `text`, `banner` (the wide title picture
+  on computers) and `bannerPhone` (a squarer picture for phones).
+- **Countdown:** set `countdownDate` near the top of `src/pages/index.astro` to
+  the start date of the next launch, written as `YYYY-MM-DD`, and
+  `countdownLabel` to what it counts down to. It is currently an estimate for
+  Launch Canada 2027 (15 August), because the real dates have not been announced:
+  update it when they are.
 
-### Task G — Add photos to the Gallery page
+**How the homepage changes on phones:** the menu folds into a "Menu" button, the
+division cards and the four gallery photos become rows you swipe sideways, and
+the sponsor logos move past in one strip. You don't need to do anything for this:
+it happens automatically from the same lists.
+
+### Task G — Add photos and videos to the Gallery page
 
 The Gallery page (`/gallery`) shows every photo in the `src/gallery/` folder.
 
@@ -406,6 +424,12 @@ The Gallery page (`/gallery`) shows every photo in the `src/gallery/` folder.
 4. To remove a photo, delete its file.
 
 Clicking a photo opens it full screen. The arrow keys move between photos.
+
+Short videos work too: put an MP4 in `src/gallery/` (muted, under about 10
+seconds and 5 MB). It plays on a loop while it's on screen. A still picture with
+the same name plus `.poster.jpg` (e.g. `39-launch.poster.jpg`) shows before the
+video loads. The easiest way is to drop the original in `incoming/gallery/` and
+ask Claude to "process incoming".
 
 ### Task H — Replace lots of photos and videos at once
 
@@ -441,6 +465,23 @@ in `src/subteams/<division>/`, for example `src/subteams/rocketry/06-avionics.md
 5. **To remove a subteam,** delete its file.
 
 ---
+
+### Task I — Update the sponsorship package
+
+The Sponsors page (`/sponsors`) links to the sponsorship package, a PDF on
+Google Drive. The tiers are only in the package, not on the website.
+
+- To update the package, replace the file in Google Drive (in Drive: right-click
+  the file → File information → Manage versions → Upload new version). The link
+  stays the same, so the website needs no change.
+- To link a different file instead, share it as "Anyone with the link", open
+  `src/data/club.ts` and paste its link into `sponsorPackage`.
+
+### Task J — Change the Join page
+
+The Join page (`/join`) is `src/pages/join.astro`. The Rubric sign-up link, the
+Discord link and the email address are in `src/data/club.ts`. The subteam names
+on the page come from the subteam files by themselves (Task F).
 
 ## 7. How to publish your changes (the git workflow)
 
