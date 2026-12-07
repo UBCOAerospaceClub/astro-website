@@ -40,13 +40,51 @@ h1, h2, h3, h4, p, li, dt, dd { transition: color 0.15s; }
 .site-logo { display: block; line-height: 0; }
 .site-logo img { display: block; width: auto; height: 30px; max-width: 100%; }
 .site-logo:hover img { opacity: 0.85; }
-.hero-title { grid-row: 1; }
-/* The homepage headline and the line under it are always red */
-.hero-title, .hero-sub { color: var(--color-brand-red); }
-.hero-arrow {
-    position: relative; grid-column: 9 / span 4; grid-row: 1;
-    align-self: center; justify-self: end; width: 100%; height: auto;
+/* ---------- Homepage hero ----------
+   Two giant lines of headline fill the width ("We push" / "the limits."), and the rocket (a wide band
+   with a see-through background) turns in front of them, across their middle, from fins to nose.
+   The background is a harsh red-to-black gradient from the top, drawn as a pixel dither (only pure
+   red and black pixels). The pattern is a tiny image (public/media/hero-dither.png, made by
+   scripts/make-hero-dither.cjs) stretched to the hero's height with sharp pixels. */
+.hero {
+    background: #000 url("/media/hero-dither.png") left top / auto 100% repeat-x;
+    image-rendering: pixelated;
 }
+.hero-headline { grid-column: 1 / -1; position: relative; }
+.hero-title { position: relative; z-index: 2; }
+.display.hero-title { font-size: min(calc((100vw - 96px) / 4.15), 36svh); line-height: 0.84; white-space: nowrap; }
+.hero-title .reveal-line { display: block; }
+/* Line breaks that only apply on phones (each word of the headline on its own line) */
+.phone-only { display: none; }
+/* The rocket: pointer-events: none lets clicks pass through it */
+.hero-video {
+    position: absolute; left: -4%; top: 50%; width: 110%; max-width: none; height: auto; z-index: 3;
+    image-rendering: auto; /* the hero is set to sharp pixels for the dither; the rocket stays smooth */
+    transform: translateY(-50%); pointer-events: none;
+}
+/* Layers, back to front: the red pattern, the clips (1), the headline (2), the rocket (3),
+   then the subline and Join button (4) */
+.hero-sub, .hero-cta { z-index: 4; }
+/* The clips (launch, drone flight) fill the hero behind the headline. They are hidden until the script
+   adds .show-clips to the hero; then the rocket fades out and one clip at a time (.on) fades in.
+   A dark layer over the clips keeps the white text readable. */
+.hero-clips { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.hero-clip {
+    position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; transition: opacity 0.8s ease; image-rendering: auto;
+}
+.hero-clip.on { opacity: 1; }
+.hero-clips::after {
+    content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.3) 50%, rgba(0, 0, 0, 0.3));
+}
+.hero.show-clips .hero-clips::after { opacity: 1; }
+.hero-video { transition: opacity 0.8s ease; }
+.hero.show-clips .hero-video { opacity: 0; }
+/* While the clips play, the headline shrinks to half size toward its bottom-left corner,
+   so more of the footage shows */
+.hero-title { transform-origin: left bottom; transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1); }
+.hero.show-clips .hero-title { transform: scale(0.5); }
 
 /* ---------- The 12-column grid ---------- */
 .grid-12 {
@@ -221,10 +259,23 @@ h1, h2, h3, h4, p, li, dt, dd { transition: color 0.15s; }
     html.anim .menu-open .site-nav { animation: fade-in 0.2s ease both; }
     html.menu-lock { overflow: hidden; }
 
-    /* Homepage hero: fills the first screen below the header bar. The video is shifted left
-       so the rocket stays in view on a tall screen (it climbs at about 36–48% across the frame). */
+    /* Homepage hero: fills the first screen below the header bar. */
     .hero { min-height: calc(100svh - 72px) !important; padding-top: 28px !important; padding-bottom: 32px !important; row-gap: 0 !important; }
-    .hero-video { object-position: 42% 50%; }
+    /* On a tall screen the clips are cropped; this keeps the launch's climbing rocket in view */
+    .hero-clip-launch { object-position: 42% 50%; }
+    /* On phones the poster turns on its side: four giant centred words, one per line, and the rocket
+       stands upright (nose up) through the middle of all of them. Its length is the screen height minus
+       the header, the subline and the button (about 290 px), so it runs from near the top of the hero
+       to the bottom of the headline. */
+    .display.hero-title { font-size: 26vw; white-space: normal; text-align: center; }
+    .phone-only { display: inline; }
+    /* While the clips play, the shrunken words line up on the left, with the subline */
+    .hero.show-clips .hero-title { text-align: left; }
+    .hero-video {
+        --rocket: max(340px, calc(100svh - 290px));
+        left: 50%; top: calc(100% - var(--rocket) / 2); width: var(--rocket);
+        transform: translate(-50%, -50%) rotate(-90deg);
+    }
     .hero-sub { font-size: 20px !important; margin-top: 24px !important; }
     .hero-cta { margin-top: 28px !important; }
     .hero-cta .btn { flex: 1; text-align: center; padding-block: 18px; font-size: 17px; }
@@ -233,8 +284,6 @@ h1, h2, h3, h4, p, li, dt, dd { transition: color 0.15s; }
     .grid-12 > *:not(.bleed) { grid-column: 1 / -1 !important; }
     .list-row { font-size: 18px; }
     .hide-sm { display: none; }
-    .hero-title { grid-row: auto; }
-    .hero-arrow { grid-row: auto; order: -1; width: 45% !important; justify-self: start; z-index: 1; margin-bottom: 20px; }
     .site-logo img { height: 24px; }
 
     /* Swipe rows: one card fills most of the screen and the next one peeks in from the right. */
@@ -286,9 +335,8 @@ html.draw-lines .line-top.in-view::before { transform: scaleX(1); }
 html.anim .reveal-line > span { animation: line-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 html.anim .reveal-line:nth-child(2) > span { animation-delay: 0.12s; }
 html.anim .reveal-line:nth-child(3) > span { animation-delay: 0.24s; }
+html.anim .reveal-line:nth-child(4) > span { animation-delay: 0.36s; }
 html.anim .reveal-after { animation: fade-in 0.8s ease 0.6s both; }
-html.anim .hero-arrow { animation: arrow-in 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both; }
-@keyframes arrow-in { from { opacity: 0; transform: translate(-40px, 24px); } to { opacity: 1; transform: none; } }
 @keyframes line-up { from { transform: translateY(105%); } to { transform: translateY(0); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 

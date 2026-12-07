@@ -63,41 +63,96 @@ const countdownAfter = { number: "Aug 2027", label: "Launch Canada" };
 
 <Base title="UBCO Aerospace" drawLines>
 
-    <!-- Hero: a muted video loop plays behind the headline.
-         To change the video, replace public/media/hero-loop.mp4 (keep it under ~10 seconds and a few MB)
-         and public/media/hero-poster.jpg (the still picture shown before the video loads). -->
+    <!-- Hero: a muted loop of Dragonslayer turning, in front of the headline "We push the limits."
+         The rocket has a see-through background, so the text shows around it. There are three files in public/media/:
+         - hero-rocket.webm: the video (Chrome, Edge, Firefox). VP9 with transparency, under ~10 seconds and a few MB.
+         - hero-rocket.webp: the same animation as an animated WebP, for Safari (iPhone, iPad, Mac),
+           which cannot show see-through WebM video.
+         - hero-rocket-poster.png: a still with a see-through background, shown before the video loads
+           and to visitors who ask their device for less motion.
+         All three are a wide band (1920 × 284, about 7 : 1).
+         After 5 seconds the rocket fades out and the clips below play in order, filling the hero behind
+         the headline, which stays up. When the last clip ends, the rocket comes back, and it repeats.
+         Each clip is a muted MP4 (under ~10 seconds and ~5 MB) in public/media/ with a still (poster).
+         To add a clip, copy one <video class="hero-clip"> line; they play top to bottom. -->
     <section class="grid-12 rule hero" style="position: relative; overflow: hidden; min-height: min(86vh, 860px); align-content: end; padding-top: 96px; padding-bottom: 72px">
-        <video
-            id="hero-video"
-            class="media bleed hero-video"
-            style="position: absolute; inset: 0"
-            src="/media/hero-loop.mp4"
-            poster="/media/hero-poster.jpg"
-            autoplay muted loop playsinline
-            aria-hidden="true"
-        ></video>
-        <div aria-hidden="true" class="bleed" style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.25) 65%)"></div>
-
-        <h1 class="display hero-title" style="position: relative; grid-column: 1 / span 8"><span class="reveal-line"><span>Pushing</span></span><span class="reveal-line"><span>the limits.</span></span></h1>
-        <!-- The club's arrow logo, across from the headline. File: public/media/logos/ubco-aerospace-arrow.png -->
-        <img src="/media/logos/ubco-aerospace-arrow.png" alt="" aria-hidden="true" class="hero-arrow" width="1200" height="488" />
+        <!-- The clips, hidden until the switch: the launch, then the drone flight -->
+        <div class="hero-clips bleed" aria-hidden="true">
+            <video class="hero-clip hero-clip-launch" src="/media/hero-loop.mp4" poster="/media/hero-poster.jpg" muted playsinline preload="auto" width="1280" height="596"></video>
+            <video class="hero-clip" src="/media/hero-drone.mp4" poster="/media/hero-drone-poster.jpg" muted playsinline preload="metadata" width="1920" height="1080"></video>
+        </div>
+        <!-- The headline and the rocket share one box, so the rocket always crosses the middle of the words.
+             The headline is two giant lines on computers and four (one word each) on phones. -->
+        <div class="hero-headline">
+            <h1 class="display hero-title"><span class="reveal-line"><span>We <br class="phone-only" />push</span></span> <span class="reveal-line"><span>the <br class="phone-only" />limits.</span></span></h1>
+            <video
+                id="hero-video"
+                class="hero-video"
+                width="1920" height="284"
+                poster="/media/hero-rocket-poster.png"
+                autoplay muted loop playsinline
+                aria-hidden="true"
+            ><source src="/media/hero-rocket.webm" type="video/webm" /></video>
+        </div>
         <p class="reveal-after hero-sub" style="position: relative; grid-column: 1 / span 6; margin: 56px 0 0; font-size: 28px; line-height: 1.2; letter-spacing: -0.01em">UAV / Fixed-Wing / Rocketry</p>
         <div class="reveal-after hero-cta" style="position: relative; grid-column: 10 / span 3; margin-top: 56px; display: flex; justify-content: flex-end; align-items: flex-end">
             <a href="/join" class="btn">Join the Team <span class="arrow" aria-hidden="true">→</span></a>
         </div>
     </section>
     <script is:inline>
-        // Stop the hero video for visitors who ask their device for less motion.
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        (function () {
             const v = document.getElementById("hero-video");
-            if (v) { v.removeAttribute("autoplay"); v.pause(); }
-        }
+            if (!v) return;
+            const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            // Safari (and every browser on iPhone and iPad) shows the WebM's see-through background as black,
+            // so it gets the animated WebP instead. Visitors who ask for less motion get the still picture.
+            const webkit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Firefox/.test(navigator.userAgent);
+            if (webkit || still) {
+                const img = document.createElement("img");
+                img.src = still ? "/media/hero-rocket-poster.png" : "/media/hero-rocket.webp";
+                img.alt = "";
+                img.className = v.className;
+                img.width = 1920; img.height = 284;
+                img.setAttribute("aria-hidden", "true");
+                v.replaceWith(img);
+            }
+
+            // After 5 seconds of rocket, play the clips in order; after the last one, back to the rocket.
+            // Visitors who ask for less motion stay on the rocket.
+            const hero = document.querySelector(".hero");
+            const clips = [...document.querySelectorAll(".hero-clip")];
+            if (still || !hero || !clips.length) return;
+            let current = null;
+            const playClip = (i) => {
+                if (i >= clips.length) {
+                    hero.classList.remove("show-clips");
+                    clips.forEach((c) => c.classList.remove("on"));
+                    current = null;
+                    setTimeout(() => playClip(0), 5000);
+                    return;
+                }
+                const clip = clips[i];
+                if (clips[i + 1]) clips[i + 1].preload = "auto"; // load the next clip while this one plays
+                clip.currentTime = 0;
+                clip.onended = () => playClip(i + 1);
+                clip.play().then(() => {
+                    current = clip;
+                    hero.classList.add("show-clips");
+                    clips.forEach((c) => c.classList.toggle("on", c === clip));
+                }).catch(() => setTimeout(() => playClip(0), 5000)); // could not play: stay on the rocket, try again later
+            };
+            // Browsers pause videos in a hidden tab; carry on when the visitor comes back.
+            document.addEventListener("visibilitychange", () => {
+                if (!document.hidden && current && current.paused) current.play().catch(() => {});
+            });
+            setTimeout(() => playClip(0), 5000);
+        })();
     </script>
 
     <!-- About -->
     <section id="about" class="grid-12 rule" style="padding-top: 48px; padding-bottom: 72px; row-gap: 40px">
         <h2 class="sr-only">About Us</h2>
-        <p class="lead" style="grid-column: 4 / span 8">We are a student-run organization at UBCO, dedicated to advancing knowledge and skills in aerospace engineering. Our club brings together passionate students to design, build, and launch UAVs and rockets.</p>
+        <p class="lead" style="grid-column: 1 / span 8">We are a student-run organization at UBCO, dedicated to advancing knowledge and skills in aerospace engineering. Our club brings together passionate students to design, build, and launch UAVs and rockets.</p>
     </section>
 
     <!-- Featured project and countdown: edit `featured` and `countdownDate` at the top of this file -->

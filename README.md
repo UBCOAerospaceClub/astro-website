@@ -370,18 +370,44 @@ about 800 px wide.
 
 ### Task E — Change the homepage video or pictures
 
-- **Hero video:** replace `public/media/hero-loop.mp4`. Keep it muted, under
-  about 10 seconds and under about 5 MB. Also replace
-  `public/media/hero-poster.jpg`, the still picture that shows while the video
-  loads.
+- **Hero video:** the rocket that turns in front of the headline. It has a
+  see-through background, and there are three files in `public/media/`, all
+  1920 × 284:
+  - `hero-rocket.webm`: the video, VP9 with transparency (Chrome, Edge, Firefox).
+  - `hero-rocket.webp`: the same animation as an animated WebP, for Safari and
+    iPhones, which can't show see-through WebM video.
+  - `hero-rocket-poster.png`: a still with a see-through background, shown while
+    the video loads and to visitors who turn off motion.
+
+  Keep it under about 10 seconds and a few MB. In Blender, tick Render
+  Properties → Film → Transparent and render to WebM / VP9 / RGBA. Then ask
+  Claude Code to make the three files. On phones the rocket stands upright.
+- **Hero background:** the red-to-black pixel gradient (red at the top) is one
+  tiny image, `public/media/hero-dither.png`, stretched to the hero's height. It
+  is made by `scripts/make-hero-dither.cjs`; the command to remake it is at the
+  top of that file.
+- **Hero clips:** after 5 seconds of the rocket, the hero plays clips in order
+  behind the headline (which stays up but shrinks to half size), then goes back
+  to the rocket. Now: the
+  launch (`public/media/hero-loop.mp4`, still `hero-poster.jpg`), then the drone
+  flight (`public/media/hero-drone.mp4`, still `hero-drone-poster.jpg`). Each is
+  a muted MP4 under about 10 seconds and 5 MB. They are the
+  `<video class="hero-clip">` lines in `src/pages/index.astro` and play top to
+  bottom; to add one, copy a line. To change the 5 seconds, change the `5000`
+  values in the hero script there. On phones the clips are cropped taller.
+- **Hero headline ("We push the limits."):** two giant lines on computers
+  ("We push" / "the limits."), four centred words on phones. The lines are in
+  `src/pages/index.astro`; each `<br class="phone-only" />` is a line break that
+  only shows on phones. The size (`min(calc((100vw - 96px) / 4.15), 36svh)` in `src/styles/global.css`,
+  `.display.hero-title`) makes the longer line fill the page width without the
+  hero growing taller than the screen. If you change the words, adjust that size.
 - **Division and gallery pictures:** put a new file in `public/media/` and
   change its `src` in `src/pages/index.astro`. Resize photos to about 1600 px
   wide first, so the page loads quickly.
 - **Club logo:** the logo at the top left of every page is
-  `public/media/logos/ubco-aerospace-wordmark.png`, and the arrow beside the
-  homepage headline is `public/media/logos/ubco-aerospace-arrow.png`. Both are
-  transparent PNGs with white in place of the original black, so they show on the
-  black page. To change one, replace the file with one of the same name.
+  `public/media/logos/ubco-aerospace-wordmark.png`. It is a transparent PNG with
+  white in place of the original black, so it shows on the black page. To change
+  it, replace the file with one of the same name.
 - **Browser tab icon (favicon):** `public/favicon-32.png`, `public/favicon.png`
   (512 px) and `public/apple-touch-icon.png` (180 px, used when someone saves the
   site to a phone's home screen). To change it, replace all three with square PNGs

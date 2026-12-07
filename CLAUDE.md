@@ -31,7 +31,7 @@ Every merge into `main` deploys the live site through `.github/workflows/deploy.
 - `src/pages/<division>/projects/<project>/index.md` — one project page. Each one becomes a row on its division page.
 - `src/layouts/project.astro` — the shared design of project pages.
 - `src/subteams/<division>/NN-name.md` — one subteam: `logo` (landscape, includes the name), up to 3 `images`, and text. NN sets the order.
-- `public/media/` — homepage video, poster and photos.
+- `public/media/` — homepage photos and hero media: the see-through rocket render (`hero-rocket.*`), the clips that play after it (`hero-loop.mp4`, `hero-drone.mp4`) and the dithered background (`hero-dither.png`, made by `scripts/make-hero-dither.cjs`).
 - `public/<division>/subteams/<subteam>/` — subteam logos and photos.
 - `src/pages/gallery.astro` + `src/gallery/` — the Gallery page. Every photo and video in `src/gallery/` shows, in file-name order. Videos: muted MP4, under ~10 s and ~5 MB, with an optional `NN-name.poster.jpg` still beside it.
 - `incoming/` — raw photos and videos waiting to be processed (ignored by git). Each folder has a `WHAT-GOES-HERE.txt`. On "process incoming": resize, move into place, update paths, move originals to `incoming/_done/`, then build.
