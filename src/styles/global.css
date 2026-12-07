@@ -34,6 +34,8 @@ a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 h1, h2, h3, h4, p, li, dt, dd { transition: color 0.15s; }
 @media (hover: hover) {
     h1:hover, h2:hover, h3:hover, h4:hover, p:hover, li:hover, dt:hover, dd:hover { color: var(--color-brand-red); }
+    /* The homepage headline stays white */
+    .hero-title:hover { color: #fff; }
 }
 
 /* ---------- Club logo (header) and arrow (homepage) ---------- */
