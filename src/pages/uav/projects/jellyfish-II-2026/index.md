@@ -1,6 +1,7 @@
 ---
 layout: ../../../../layouts/project.astro
 title: Jellyfish II - 2026
+order: 1   # Position on the division page (lower comes first). Remove to sort alphabetically.
 description: A Mothership, a Scout, and a Water Cannon
 thumbnail: IMG_6437.jpg
 
@@ -17,8 +18,6 @@ Here's an overview of what we built, what happened at competition, and what we l
   Your browser does not support the video tag.
 </video>
 
-*Jellyfish testing the ladder payload deployment mechanism.*
-
 ---
 
 ## The Aircraft: Jellyfish II
@@ -31,8 +30,6 @@ Jellyfish II is our workhorse quadcopter, specially configured this year to supp
 
 ![Scout Drone Catch](catch.jpeg)
 
-*The scout drone caught in Jellyfish's net*
-
 The most experimental part of Jellyfish 2026 was the **FPV Drone Release/Catch System**, a two-part concept in which a small FPV "scout" drone rides on top of Jellyfish, is released to perform its own mission, and then flies back into a net to be carried home.
 
 It works like this:
@@ -43,8 +40,6 @@ It works like this:
 We weren't sure it was even possible at first. We started by flying a standard 3.5-inch freestyle FPV drone as close underneath Jellyfish as possible, just to see how Jellyfish's propwash affected the smaller aircraft. Both pilots felt comfortable enough to keep going.
 
 ![Scout Drone Mounted and Locked on Jellyfish](mounted.jpeg)
-
-*Scout Drone Mounted and Locked on Jellyfish*
 
 To comply with competition safety requirements, the scout drone had to run a GPS with geofence failsafes, which meant ArduCopter instead of Betaflight. That gave us the powerful Loiter flight mode, at the cost of the raw agility that FPV pilots are used to. We practiced takeoffs and catches first with Jellyfish disarmed on the ground, then while Jellyfish was hovering, and eventually drilled the sequence over and over for repeatability.
 
@@ -57,8 +52,6 @@ We also learned some humbling lessons about flying a small drone near a big one.
 ## The Water Cannon: An Aerial Firefighting Payload
 
 ![Water Turret Shooting Water in Flight](IMG_6443.jpg)
-
-*Water Turret Shooting Water in Flight*
 
 The other major new payload this year was a **turreted fire extinguishing system**, which was a water gun that pitches and yaws to spray targets autonomously while the pilot handles navigation.
 
@@ -81,8 +74,6 @@ Verdict: a partial success. We didn't get to show off the dual-aircraft reconnai
 ### Task 2 — Aerial Firefighting
 
 ![Jellyfish Before Task 2](task2.jpg)
-
-*Jellyfish Before Task 2*
 
 The plan: navigate Jellyfish through the UAM corridor to the fire site and let the turreted water system automatically spray targets.
 
@@ -111,5 +102,3 @@ Jellyfish 2026 was the year we stopped just flying the aircraft and started buil
 The platform is solid. The concepts are proven. The work ahead is about reliability, operations, and integration. Turning ambitious ideas that work on the bench into systems that work on game day. We're already looking forward to next year.
 
 ![Team picture with the Innovation Award](IMG_6610.jpg)
-
-*Team picture with the Innovation Award*
