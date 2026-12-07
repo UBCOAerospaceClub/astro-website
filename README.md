@@ -157,6 +157,8 @@ astro-website/
 │   ├── layouts/
 │   │   ├── base.astro            ← The shared "frame" of every page (nav bar, footer)
 │   │   └── project.astro         ← The shared "frame" of project pages
+│   ├── components/
+│   │   └── DivisionPage.astro    ← The shared design of the three division pages
 │   └── styles/                   ← Colors, fonts, and animation settings
 ├── public/                       ← 📦 Shared files (images, videos, logos, icons)
 │   ├── sponsor-logos/            ← Sponsor logo images
@@ -225,9 +227,10 @@ This is a normal paragraph. You can make text **bold** or *italic*.
 - item three
 
 ![Description of the image](my-photo.jpg)
-
-*The caption under the photo (a line starting with * and in italics)*
 ```
+
+> The site shows no captions under photos. The words in the square brackets
+> aren't shown either, but screen readers read them out, so describe the photo there.
 
 > **Best practice:** when you start a new project page, copy an existing
 > project's `index.md` file and edit the parts that are different. Copying a
@@ -257,6 +260,17 @@ opens a full project write-up.
    - `title` → your project's name
    - `description` → one sentence
    - `thumbnail` → the image file name you want on the card
+   - `headerVideo` (optional) → a video to show at the top of the project page
+     instead of the thumbnail, e.g. `/rocketry/projects/dragon-lady/header.mp4`
+     (put the file in `public/` at that path). It plays when clicked.
+     `headerPoster` sets the still shown before it plays.
+   - `headerImage` (optional) → a designed title banner, e.g. `header.png`
+     (put it in the same `public/` folder as the thumbnail). It replaces the
+     big project name, the one-line description and the thumbnail at the top of
+     the page (the thumbnail still shows on the division page).
+   - `order` (optional) → a number that sets the project's place on the
+     division page: `order: 1` comes first, `order: 2` second. Projects without
+     an `order` come after those, in alphabetical order.
 5. Add your images and videos **in the same folder** (drag them in via your
    editor, File Explorer, or Finder). Add images inside the article with
    `![Description](name-of-file.jpg)`. Add videos like this:
@@ -287,7 +301,7 @@ opens a full project write-up.
    example, on the homepage you can search for the line:
 
    ```
-   <p class="text-2xl text-gray-200 mb-8 animate-fade-in delay-200">UAVs &#8226; Fixed-Wings &#8226; Rocketry</p>
+   <p style="position: relative; grid-column: 1 / span 6; ...">UAVs / Fixed-Wings / Rocketry</p>
    ```
 
    The text inside the `>` `</p>` tags is what visitors see. Change it and
@@ -307,45 +321,124 @@ opens a full project write-up.
 > Also note: `&#8226;` is just the way the `•` character is written in code —
 > you can type `•` directly instead.
 
-### Task C — Add a new sponsor logo
+### Task C — Add a new sponsor
 
-1. Put the logo image in the `public/sponsor-logos/` folder.
-2. Open `src/pages/index.astro` and find the **Our Sponsors** section (search
-   for "sponsors").
-3. Find a line like this:
-
-   ```
-   <img src="/sponsor-logos/Amrize.png" class="h-16 object-contain" />
-   ```
-
-4. Copy that line, paste it inside the same row, and change the `src` to your
-   new file's name, for example:
+1. Put the sponsor's logo in the `public/sponsor-logos/` folder. A PNG works
+   best. The logo shows on a white tile, so a dark or coloured logo is fine.
+2. Open `src/pages/index.astro`.
+3. Near the top, find the list called `sponsors`. It is in alphabetical order.
+4. Add a new line in the right place, for example:
 
    ```
-   <img src="/sponsor-logos/MyCompany.png" class="h-16 object-contain" />
+   { name: "My Company", logo: "/sponsor-logos/MyCompany.png" },
    ```
 
-5. If you want the logo to link to the sponsor's website, wrap it like this
-   (note the `<a href="...">` before and `</a>` after):
+5. To link the logo to the sponsor's website, add `href`:
 
    ```
-   <a href="https://www.example.com/"><img src="/sponsor-logos/MyCompany.png" class="h-16 object-contain" /></a>
+   { name: "My Company", logo: "/sponsor-logos/MyCompany.png", href: "https://www.example.com/" },
    ```
 
-6. Save and check the preview. Note that `public/` files use an absolute path
-   starting with `/sponsor-logos/...` (no `public` in the path).
+6. Save and check the preview. Without a `logo`, the sponsor's name shows as
+   text instead. To replace a logo, overwrite its file in `public/sponsor-logos/`
+   with one of the same name, or change the path in the list.
 
-### Task D — Change a team lead's photo or role
+### Task D — Add or change team leads
 
-These are hardcoded on the relevant page:
+The lead lists are empty for now, so their sections are hidden. A section
+appears as soon as its list has someone in it.
 
-- Homepage leadership section → `src/pages/index.astro` (search for the
-  person's name, e.g. "Divyesh")
-- Division pages → `src/pages/uav/index.astro`, `rocketry/index.astro`,
-  `fixed-wing/index.astro` (search for "Team Lead")
+- **Homepage executive team** → `src/pages/index.astro`. Near the top, edit the
+  list called `executives`. Each person has a `name`, a `role` and a `photo`, for
+  example `{ name: "Alex Smith", role: "President", photo: "/leadership-pictures/alex-smith.jpg" },`.
+  Leave `photo` as `""` to show an empty square until the photo is ready.
+- **Division team leads** → `src/pages/uav/index.astro`, `rocketry/index.astro`
+  or `fixed-wing/index.astro`. Add people to the `leads` list near the top of the
+  file. Each lead has a `name`, a `role` and a `photo`, for example:
 
-Add the new photo to `public/leadership-pictures/` first, then update the
-`src` and the name/role text in the page.
+  ```
+  { name: "Alex Smith", role: "Team Lead", photo: "/leadership-pictures/alex.jpg" },
+  ```
+
+Add the new photo to `public/leadership-pictures/` first. Use a square photo,
+about 800 px wide.
+
+### Task E — Change the homepage video or pictures
+
+- **Hero video:** replace `public/media/hero-loop.mp4`. Keep it muted, under
+  about 10 seconds and under about 5 MB. Also replace
+  `public/media/hero-poster.jpg`, the still picture that shows while the video
+  loads.
+- **Division and gallery pictures:** put a new file in `public/media/` and
+  change its `src` in `src/pages/index.astro`. Resize photos to about 1600 px
+  wide first, so the page loads quickly.
+- **Club logo:** the logo at the top left of every page is
+  `public/media/logos/ubco-aerospace-wordmark.png`, and the arrow beside the
+  homepage headline is `public/media/logos/ubco-aerospace-arrow.png`. Both are
+  transparent PNGs with white in place of the original black, so they show on the
+  black page. To change one, replace the file with one of the same name.
+- **Browser tab icon (favicon):** `public/favicon-32.png`, `public/favicon.png`
+  (512 px) and `public/apple-touch-icon.png` (180 px, used when someone saves the
+  site to a phone's home screen). To change it, replace all three with square PNGs
+  of the same sizes and names.
+- **Division logos:** put a PNG for each division in `public/media/logos/`,
+  for example `public/media/logos/uav.png`. Then set `logo: "/media/logos/uav.png"`
+  in the `divisions` list in `src/pages/index.astro` (homepage card), and
+  `logo="/media/logos/uav.png"` in `src/pages/uav/index.astro` (top of the
+  division page). Leave it as `""` to show the name as text instead. A logo on a
+  transparent background looks best on the black page.
+- **Division page design:** the shared design of the UAV, Rocketry and Fixed
+  Wing pages is in `src/components/DivisionPage.astro`. Each division's own
+  text is in its `index.astro` file.
+
+### Task G — Add photos to the Gallery page
+
+The Gallery page (`/gallery`) shows every photo in the `src/gallery/` folder.
+
+1. Resize the photo to about 1600 px wide (JPG). The site makes smaller copies
+   for phones by itself.
+2. Put it in `src/gallery/`. The order on the page follows the file names, so
+   start each name with a number: `08-launch-day.jpg`.
+3. No captions are shown. Give the file a descriptive name anyway, because it
+   becomes the photo's description for screen readers and search engines:
+   `08-launch-day.jpg` becomes "Launch day". For a longer description, add a
+   line to the `descriptions` list at the top of `src/pages/gallery.astro`.
+4. To remove a photo, delete its file.
+
+Clicking a photo opens it full screen. The arrow keys move between photos.
+
+### Task H — Replace lots of photos and videos at once
+
+Put the originals (any size, straight off a phone or camera) in the matching
+folder inside `incoming/`, then ask Claude Code to "process incoming". Each
+folder has a `WHAT-GOES-HERE.txt`, and `incoming/START-HERE.txt` explains the
+rest. The `incoming/` folder is never uploaded to GitHub.
+
+### Task F — Edit a subteam (logo, text and photos)
+
+Each division page has a **Subteams** section. Each subteam is one small file
+in `src/subteams/<division>/`, for example `src/subteams/rocketry/06-avionics.md`.
+
+1. Put the subteam's logo and photos in `public/<division>/subteams/<subteam>/`,
+   for example `public/rocketry/subteams/avionics/logo.png`. Resize photos to
+   about 1600 px wide first.
+2. Open the subteam's file. At the top, set:
+   - `logo` → the logo's path, e.g. `"/rocketry/subteams/avionics/logo.png"`.
+     Use a landscape logo that already includes the subteam's name. The page
+     shows it up to 420 px wide and 140 px tall. Leave it as `""` to show the
+     subteam's name as text instead.
+   - `images` → up to 3 photo paths, one per line:
+
+     ```
+     images:
+       - /rocketry/subteams/avionics/photo-1.jpg
+       - /rocketry/subteams/avionics/photo-2.jpg
+     ```
+3. Below the second `---`, replace the text in square brackets with two or
+   three sentences about the subteam.
+4. **To add a subteam,** copy a file and give it the next number. The number
+   at the start of the file name sets the order on the page.
+5. **To remove a subteam,** delete its file.
 
 ---
 

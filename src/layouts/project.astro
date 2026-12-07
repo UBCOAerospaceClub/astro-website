@@ -1,21 +1,86 @@
 ---
+// The shared design of every project page (the index.md files in each division's projects/ folder).
 import Base from './base.astro';
 
 const { frontmatter } = Astro.props;
+
+// Work out which division this project belongs to from its address, e.g. /uav/projects/orca
+const divisionKey = (frontmatter.url ?? "").split("/")[1] ?? "";
+const divisionNames: Record<string, string> = { "uav": "UAV", "rocketry": "Rocketry", "fixed-wing": "Fixed Wing" };
+const divisionName = divisionNames[divisionKey] ?? "";
 ---
 
-<Base>
-    <section class="project-header-section mb-8">
-        <header class="relative flex flex-col justify-center items-center h-64 rounded-xl shadow-lg overflow-hidden">
-            <img src={`${frontmatter.url}/${frontmatter.thumbnail}`} alt={frontmatter.title} class="absolute inset-0 w-full h-full object-cover"/>
-            <div class="absolute inset-0 bg-black/50"></div>
-            <div class="relative z-10 text-center px-6">
-                <h1 class="text-4xl font-bold mb-2 text-white">{frontmatter.title}</h1>
-                <p class="text-lg text-gray-200">{frontmatter.description}</p>
-            </div>
-        </header>
+<Base title={`${frontmatter.title} — UBCO Aerospace`} current={divisionKey}>
+    <section class="grid-12 rule" style="padding-top: 56px; padding-bottom: 72px; row-gap: 40px">
+        {divisionName && (
+            <a href={`/${divisionKey}`} style="grid-column: 1 / -1; font-size: 15px">← {divisionName} projects</a>
+        )}
+        {frontmatter.headerImage ? (
+            <!-- A designed title banner replaces the title and the one-line description -->
+            <h1 class="project-banner" style="grid-column: 1 / -1; margin: 0">
+                <img src={`${frontmatter.url}/${frontmatter.headerImage}`} alt={frontmatter.title} />
+            </h1>
+        ) : (
+            <>
+                <h1 class="display" style="grid-column: 1 / -1; font-size: clamp(48px, 9vw, 128px)">{frontmatter.title}</h1>
+                <p class="lead" style="grid-column: 1 / span 8">{frontmatter.description}</p>
+            </>
+        )}
+        {frontmatter.headerVideo ? (
+            <video
+                class="media"
+                style="grid-column: 1 / -1; aspect-ratio: 16 / 9; height: auto"
+                src={frontmatter.headerVideo}
+                poster={frontmatter.headerPoster ?? `${frontmatter.url}/${frontmatter.thumbnail}`}
+                controls
+                preload="none"
+                playsinline
+            ></video>
+        ) : frontmatter.thumbnail && !frontmatter.headerImage && (
+            <img
+                src={`${frontmatter.url}/${frontmatter.thumbnail}`}
+                alt={frontmatter.title}
+                class="media"
+                style="grid-column: 1 / -1; aspect-ratio: 21 / 9; height: auto"
+            />
+        )}
     </section>
-    <article class="prose dark:prose-invert prose-h1:font-bold prose-h1:text-xl prose-a:text-blue-600 prose-p:text-justify prose-img:rounded-xl prose-headings:underline mx-auto max-w-[700px]">
-        <slot />
-    </article>
+
+    <div class="grid-12" style="padding-top: 56px; padding-bottom: 72px">
+        <article class="project-article" style="grid-column: 4 / span 7">
+            <slot />
+        </article>
+    </div>
 </Base>
+
+<style is:global>
+    /* Room above and below a title banner: about 140 px on phones, up to 400 px on wide screens */
+    .project-banner { padding-block: clamp(140px, 22vw, 400px); }
+    .project-banner img { display: block; width: 100%; height: auto; }
+
+    /* Text and pictures inside a project write-up (the markdown below the frontmatter) */
+    .project-article { font-size: 19px; line-height: 1.55; }
+    .project-article > * + * { margin-top: 1.1em; }
+    .project-article h1,
+    .project-article h2,
+    .project-article h3 { font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; margin-top: 2em; }
+    .project-article h1 { font-size: 40px; }
+    .project-article h2 { font-size: 32px; }
+    .project-article h3 { font-size: 24px; }
+    .project-article p { margin-bottom: 0; }
+    .project-article a { text-decoration: underline; text-underline-offset: 4px; }
+    .project-article img,
+    .project-article video { display: block; width: 100% !important; height: auto; margin-inline: 0; }
+    .project-article video { max-height: 80vh; background: var(--color-surface); }
+    .project-article p:has(> img:only-child) { margin-top: 2em; }
+    .project-article p > em:only-child { font-style: normal; font-size: 13px; display: block; border-top: 1px solid var(--color-brand-red); padding-top: 10px; }
+    .project-article ul,
+    .project-article ol { padding-left: 1.2em; }
+    .project-article ul { list-style: square; }
+    .project-article ol { list-style: decimal; }
+    .project-article strong { font-weight: 700; }
+    .project-article blockquote { border-left: 0; border-top: 1px solid var(--color-brand-red); padding-top: 12px; font-size: 26px; line-height: 1.25; }
+    .project-article table { width: 100%; border-collapse: collapse; font-size: 16px; }
+    .project-article th,
+    .project-article td { text-align: left; padding: 10px 12px 10px 0; border-top: 1px solid var(--color-brand-red); }
+</style>

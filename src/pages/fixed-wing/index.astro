@@ -1,53 +1,31 @@
 ---
-import Base from "../../layouts/base.astro";
-const projects: Record<string, Record<string, any>>[] = Object.values(import.meta.glob("./projects/**/index.md", { eager: true }));
+import DivisionPage from "../../components/DivisionPage.astro";
 
+// Every folder in projects/ with an index.md file becomes a project row on this page.
+const projects = Object.values(import.meta.glob("./projects/**/index.md", { eager: true }));
+
+// Every file in src/subteams/fixed-wing/ becomes a subteam row, in file-name order (01-, 02-, ...).
+const subteams = Object.entries(import.meta.glob("../../subteams/fixed-wing/*.md", { eager: true }))
+	.sort(([a], [b]) => a.localeCompare(b))
+	.map(([, file]) => file);
+
+// Logo: to show a PNG logo instead of the big heading, put it in public/media/logos/ and set logo="/media/logos/fixed-wing.png" below.
+
+// Team leads. Leave the list empty to hide the section. Add one line per person, e.g.
+//   { name: "Alex Smith", role: "Team Lead", photo: "/leadership-pictures/alex.jpg" },
+const leads = [
+];
 ---
 
-<Base title="Fixed Wing">
-	<!-- Hero / Quick Description -->
-	<section class="py-24 text-center animate-fade-in relative overflow-hidden">
-		<img
-			src="/fixed-wing/fixed_wing_thumb.jpg"
-			alt="Fixed Wing Team Hero"
-			class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none rounded-lg"
-		/>
-		<div class="relative z-10">
-			<h2 class="text-5xl font-extrabold mb-6 font-heading-sans">Fixed Wing</h2>
-			<p class="text-xl text-gray-300 mb-8">The Fixed Wing division focuses on the design and development of fixed-wing aircraft, emphasizing aerodynamics and flight performance.</p>
-		</div>
-	</section>
-
-	<!-- Past & Current Projects -->
-	<section class="py-24">
-		<h3 class="text-3xl font-bold mb-6 font-heading-sans">Projects</h3>
-		<div class="overflow-x-auto">
-			<div class="flex gap-6 min-w-full pb-4" style="padding-top:0.5rem;">
-				{projects.map((project) => (
-					<a href={`${project.url}`} class="w-1/3 flex-shrink-0 p-6 rounded-xl shadow-md hover:shadow-glow transition transform hover:-translate-y-2 relative overflow-hidden">
-						<img
-							src={`${project.url}/${project.frontmatter.thumbnail}`}
-							alt=""
-							class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none"
-						/>
-						<div class="relative z-10">
-							<h4 class="font-semibold text-xl mb-2 font-heading-sans">{project.frontmatter.title}</h4>
-							<p class="text-gray-400">{project.frontmatter.description}</p>
-						</div>
-					</a>
-				))}
-			</div>
-		</div>
-	</section>
-
-	<!-- Team Lead Information -->
-	<section class="py-24 text-center animate-slide-up">
-		<h3 class="text-3xl font-bold mb-4 font-heading-sans">Team Lead</h3>
-		<img
-			src="/leadership-pictures/josh.jpg"
-			alt="Josh Zhu Headshot"
-			class="mx-auto mb-6 rounded-full w-32 h-32 object-cover shadow-lg"
-		/>
-		<p class="text-gray-300 mb-2 text-lg">Josh Zhu</p>
-	</section>
-</Base>
+<DivisionPage
+	division="fixed-wing"
+	name="Fixed Wing"
+	description="The Fixed Wing division focuses on the design and development of fixed-wing aircraft, emphasizing aerodynamics and flight performance."
+	heroImage="/media/fixed-wing.jpg"
+	logo=""
+	heroAlt="Fixed Wing Team Hero"
+	projects={projects}
+	subteams={subteams}
+	leadsTitle="Team Lead"
+	leads={leads}
+/>

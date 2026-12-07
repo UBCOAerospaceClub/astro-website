@@ -1,2 +1,5 @@
 node_modules/
 dist/
+
+# Raw photos and videos waiting to be resized (see incoming/START-HERE.txt)
+incoming/

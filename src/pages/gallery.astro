@@ -1,0 +1,162 @@
+---
+// The Gallery page: every photo in src/gallery/, in file-name order (01-, 02-, ...).
+// To add a photo, put a JPG or PNG in src/gallery/ (about 1600 px wide).
+// No captions are shown. Each photo still needs a short description for screen readers and search engines:
+// it comes from the file name ("03-guardian-hand-launch.jpg" becomes "Guardian hand launch"),
+// unless the file is listed in `descriptions` below.
+import { Image, getImage } from "astro:assets";
+import Base from "../layouts/base.astro";
+
+const descriptions: Record<string, string> = {
+    "01-jellyfish-ii-in-flight.jpg": "Jellyfish II in flight, carrying a load on a line",
+    "02-hydra-mini-fin.jpg": "Hydra Mini's carbon-fibre fin",
+    "03-guardian-hand-launch.jpg": "Hand-launching Guardian",
+    "04-jellyfish-ii-over-the-hills.jpg": "Jellyfish II over a dry hillside",
+    "05-uav-drone.jpg": "A UAV division drone",
+    "06-hydra-mini-on-the-pad.jpg": "Hydra Mini on the launch rail",
+    "07-fixed-wing-aircraft.jpg": "A Fixed Wing division aircraft",
+    "08-team-at-the-launch-site.jpg": "Team members in pink shirts at the launch site tables",
+    "09-fins-on-display.jpg": "Pink and yellow rocket fins on display at a busy event",
+    "10-nose-cone-on-the-launch-rail.jpg": "The pink nose cone of the rocket against the launch rail",
+    "11-fin-can-close-up.jpg": "Close-up of the pink fin can with the KF Aerospace sponsor logo",
+    "12-teammates-celebrating.jpg": "Three teammates smiling and hugging at the launch site",
+    "13-trail-through-the-trees.jpg": "The team at the end of a gravel trail through the trees",
+    "14-rocket-on-the-launch-rail.jpg": "The pink rocket on the launch rail with team members below",
+    "15-pilot-with-drone-under-a-rainbow.jpg": "A team member crouched beside a drone on a rocky hillside, with a rainbow behind",
+    "16-team-at-the-ground-station.jpg": "Team members watching the ground station laptops at a competition",
+    "17-rocket-in-the-workshop.jpg": "A green and red rocket standing upright in the workshop",
+    "18-uav-team-in-the-lab.jpg": "The UAV team working at the lab benches",
+    "19-drone-over-the-hillside.jpg": "A drone flying over a dry hillside, with the team and trucks below",
+    "20-drone-climbing-past-the-hills.jpg": "A drone climbing past a steep, sunlit hillside",
+    "21-team-with-hydra-mini.jpg": "Three team members in red shirts with Hydra Mini at an event",
+    "22-team-in-red-shirts.jpg": "Team members in red shirts sitting together at Launch Canada",
+    "23-loading-the-rocket-on-the-rail.jpg": "Two team members loading the rocket onto the launch rail",
+    "24-rocket-lifting-off.jpg": "The rocket lifting off above the trees",
+    "25-walking-to-the-launch-pad.jpg": "The team walking down a gravel road to the launch pad",
+    "26-carrying-hydra-mini-to-the-pad.jpg": "Team members carrying Hydra Mini down a dusty road",
+    "27-helicopter-drone-on-the-gravel.jpg": "A single-rotor helicopter drone resting on gravel",
+    "28-black-mountain-flight-test.jpg": "UBCO Aerospace UAV: four team members silhouetted on Black Mountain, 22 March 2026",
+    "29-drone-carrying-a-load.jpg": "A drone carrying a load in flight over open grassland",
+    "30-uav-team-photo.jpg": "The UAV team posing together at a flying field at dusk",
+    "31-dragon-lady-artwork.jpg": "Dragon Lady artwork for Launch Canada 2026: a pink and yellow dragon coiled around a rocket",
+    "32-team-on-the-hillside.jpg": "Team members watching from a grassy hillside at golden hour",
+    "33-aircraft-over-the-valley.jpg": "A twin-boom aircraft flying over a hillside, with the valley behind",
+    "34-working-on-the-drone.jpg": "Two team members working on a drone at a field table",
+    "35-uav-division-shirt-design.jpg": "UAV Division shirt design: a Jellyfish drone diagram on mint green",
+    "36-team-at-the-ground-station-tent.jpg": "Team members gathered around the ground station under a tent",
+    "37-dragon-lady-rocket-diagram.jpg": "A labelled diagram of the Dragon Lady rocket for Launch Canada 2026",
+    "38-dragon-lady-poster.jpg": "Dragon Lady poster: the pink rocket among dark shards, with its specifications",
+};
+
+const files = import.meta.glob<{ default: ImageMetadata }>("../gallery/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}", { eager: true });
+
+const photos = await Promise.all(Object.entries(files)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(async ([path, file]) => {
+        const fileName = path.split("/").pop() ?? "";
+        const fromName = fileName
+            .replace(/\.[^.]+$/, "")   // drop the extension
+            .replace(/^\d+[-_ ]*/, "") // drop the leading number
+            .replace(/[-_]+/g, " ");
+        const description = descriptions[fileName] ?? fromName.charAt(0).toUpperCase() + fromName.slice(1);
+        // A large copy for the full-screen viewer
+        const full = await getImage({ src: file.default, width: Math.min(file.default.width, 2000) });
+        return { image: file.default, description, full: full.src };
+    }));
+
+// Column widths repeat in this pattern (out of 12), so the page has a rhythm of wide and narrow photos.
+const pattern = [7, 5, 4, 4, 4, 5, 7, 6, 6];
+---
+
+<Base title="Gallery — UBCO Aerospace" current="gallery">
+    <section class="grid-12 rule" style="padding-top: 72px; padding-bottom: 48px; row-gap: 24px">
+        <h1 class="display" style="grid-column: 1 / -1">Gallery.</h1>
+        <p class="hide-sm" style="grid-column: 10 / span 3; margin: 0; font-size: 15px; text-align: right; align-self: end">
+            {photos.length} photos
+        </p>
+    </section>
+
+    <section class="grid-12 rule" style="padding-top: 48px; padding-bottom: 72px; row-gap: 40px">
+        <h2 class="sr-only">Photos</h2>
+        {photos.map((photo, i) => (
+            <figure class="gallery-item" style={`grid-column: span ${pattern[i % pattern.length]}; margin: 0`}>
+                <button type="button" class="gallery-open" data-full={photo.full} aria-label={`Open larger: ${photo.description}`}>
+                    <span class="zoom-frame">
+                        <Image
+                            src={photo.image}
+                            alt={photo.description}
+                            widths={[640, 1000, 1600]}
+                            sizes="(max-width: 760px) 100vw, 60vw"
+                            class="media gallery-img"
+                            loading={i < 2 ? "eager" : "lazy"}
+                        />
+                    </span>
+                </button>
+            </figure>
+        ))}
+    </section>
+
+    <!-- Larger view: opens when a photo is clicked. Arrow keys move between photos, Esc closes. -->
+    <dialog id="lightbox" aria-label="Photo viewer">
+        <img id="lightbox-img" alt="" />
+        <button type="button" class="lb-btn lb-close" aria-label="Close">Close ×</button>
+        <button type="button" class="lb-btn lb-prev" aria-label="Previous photo">←</button>
+        <button type="button" class="lb-btn lb-next" aria-label="Next photo">→</button>
+    </dialog>
+</Base>
+
+<style is:global>
+    .gallery-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+    .gallery-open:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .media.gallery-img { height: clamp(220px, 24vw, 380px); }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .gallery-open:hover .zoom-frame > img { transform: scale(1.04); }
+    }
+    @media (max-width: 760px) {
+        .media.gallery-img { height: auto; aspect-ratio: 4 / 3; }
+    }
+
+    #lightbox {
+        width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 48px;
+        box-sizing: border-box; border: 0; background: rgba(0, 0, 0, 0.96); color: #fff;
+    }
+    #lightbox[open] { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+    #lightbox::backdrop { background: rgba(0, 0, 0, 0.96); }
+    #lightbox-img { display: block; max-width: 100%; max-height: calc(100vh - 96px); object-fit: contain; }
+    .lb-btn { position: absolute; background: none; border: 0; color: #fff; font: inherit; cursor: pointer; padding: 12px; }
+    .lb-btn:hover { color: var(--color-brand-red); }
+    .lb-close { top: 12px; right: 36px; font-size: 15px; font-weight: 700; }
+    .lb-prev, .lb-next { top: 50%; transform: translateY(-50%); font-size: 40px; }
+    .lb-prev { left: 8px; }
+    .lb-next { right: 8px; }
+    @media (max-width: 760px) {
+        #lightbox { padding: 56px 16px 24px; }
+        .lb-prev, .lb-next { top: auto; bottom: 8px; transform: none; }
+        .lb-close { right: 8px; }
+    }
+</style>
+
+<script>
+    const dialog = document.getElementById("lightbox") as HTMLDialogElement;
+    const img = document.getElementById("lightbox-img") as HTMLImageElement;
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".gallery-open"));
+    let current = 0;
+
+    function show(index: number) {
+        current = (index + buttons.length) % buttons.length;
+        const source = buttons[current].querySelector("img") as HTMLImageElement;
+        img.src = buttons[current].dataset.full || source.currentSrc || source.src;
+        img.alt = source.alt;
+    }
+
+    buttons.forEach((button, i) => button.addEventListener("click", () => { show(i); dialog.showModal(); }));
+    dialog.querySelector(".lb-close")?.addEventListener("click", () => dialog.close());
+    dialog.querySelector(".lb-prev")?.addEventListener("click", () => show(current - 1));
+    dialog.querySelector(".lb-next")?.addEventListener("click", () => show(current + 1));
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") show(current - 1);
+        if (e.key === "ArrowRight") show(current + 1);
+    });
+    dialog.addEventListener("close", () => buttons[current]?.focus());
+</script>

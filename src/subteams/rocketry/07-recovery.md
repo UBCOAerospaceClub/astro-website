@@ -1,0 +1,11 @@
+---
+name: Recovery
+# Logo: put the file in public/rocketry/subteams/recovery/ and write its path here, e.g. /rocketry/subteams/recovery/logo.png
+# Use a landscape logo that already includes the subteam name. Leave it empty to show the name as text instead.
+logo: ""
+# Photos: up to 3. Put the files in public/rocketry/subteams/recovery/ and list their paths, e.g.
+#   - /rocketry/subteams/recovery/photo-1.jpg
+images: []
+---
+
+Designs the parachute recovery system and conducts vehicle dispersion analysis and simulation.

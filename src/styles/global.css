@@ -1,33 +1,205 @@
 @import "tailwindcss";
 @plugin '@tailwindcss/typography';
 
+/*
+  UBCO Aerospace — site styles
+  Black background, white Helvetica text that turns red under the mouse,
+  red lines and buttons, 12-column grid.
+  To change the red everywhere, edit --color-brand-red below.
+*/
 @theme {
-    --color-brand-red: #E63946;
+    --color-brand-red: #FF3B2F;
     --color-brand-white: #ffffff;
-    --color-surface: #1a1a22;
-    --color-background: #0a0a0f;
-    --font-heading-sans: 'Orbitron', sans-serif;
-    --font-body-sans: 'Inter', sans-serif;
-    --animate-fade-in: fadeIn 1.5s ease forwards;
-    --animate-slide-up: slideUp 1.5s ease forwards;
+    --color-background: #000000;
+    --color-surface: #0c0c0c;
+    --font-body-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-heading-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
 
-    @keyframes fadeIn {
-        0% {
-            opacity: 0;
-        }
-        100% {
-            opacity: 1;
-        }
-    }
+html { background: #000; scroll-behavior: smooth; }
+/* Hide the page's scroll bar. The page still scrolls with the mouse wheel, trackpad, touch and keyboard. */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+body {
+    margin: 0;
+    background: var(--color-background);
+    color: var(--color-brand-white);
+    font-family: var(--font-body-sans);
+    -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; transition: color 0.15s; }
+a:hover { color: var(--color-brand-red); }
+a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+/* Text turns red under the mouse (only on devices with a mouse, so a tap on a phone doesn't leave it red). */
+h1, h2, h3, h4, p, li, dt, dd { transition: color 0.15s; }
+@media (hover: hover) {
+    h1:hover, h2:hover, h3:hover, h4:hover, p:hover, li:hover, dt:hover, dd:hover { color: var(--color-brand-red); }
+}
 
-    @keyframes slideUp {
-        0% {
-            opacity: 0;
-            transform: translateY(40px);
-        }
-        100% {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
+/* ---------- Club logo (header) and arrow (homepage) ---------- */
+.site-logo { display: block; line-height: 0; }
+.site-logo img { display: block; width: auto; height: 30px; max-width: 100%; }
+.site-logo:hover img { opacity: 0.85; }
+.hero-title { grid-row: 1; }
+.hero-arrow {
+    position: relative; grid-column: 9 / span 4; grid-row: 1;
+    align-self: center; justify-self: end; width: 100%; height: auto;
+}
+
+/* ---------- The 12-column grid ---------- */
+.grid-12 {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    padding-inline: 48px;
+    box-sizing: border-box;
+}
+/* Red line under a section. It is drawn with ::after so it can animate (see "Animations" below). */
+.rule { position: relative; }
+.rule::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+    background: var(--color-brand-red); transform-origin: left center; pointer-events: none;
+}
+/* Red line above an item: 1 px by default, 4 px with the "thick" class. */
+.line-top { position: relative; }
+.line-top::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+    background: var(--color-brand-red); transform-origin: left center; pointer-events: none;
+}
+.line-top.thick::before { height: 4px; }
+
+/* ---------- Type ---------- */
+.display {
+    margin: 0;
+    font-size: clamp(56px, 11.5vw, 168px);
+    line-height: 0.88;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+}
+.title-lg { margin: 0; font-size: clamp(40px, 5vw, 64px); line-height: 1; font-weight: 700; letter-spacing: -0.04em; }
+.title-md { font-size: clamp(36px, 4.2vw, 56px); line-height: 0.95; font-weight: 700; letter-spacing: -0.04em; }
+.lead { margin: 0; font-size: clamp(24px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.02em; }
+.small { font-size: 13px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+    display: inline-block;
+    background: var(--color-brand-red);
+    color: #000;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 16px 28px;
+}
+.btn:hover { background: #fff; color: #000; }
+
+/* ---------- Pictures and captions ---------- */
+.media { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--color-surface); }
+.caption {
+    display: flex; justify-content: space-between; gap: 16px;
+    margin: 12px 0 0; padding-top: 10px;
+    border-top: 1px solid var(--color-brand-red);
+    font-size: 13px;
+}
+
+/* ---------- Rows of people, links and projects ---------- */
+.person { border-top: 1px solid var(--color-brand-red); padding-top: 14px; }
+.person p { margin: 0; }
+.person .name { font-size: 22px; font-weight: 700; }
+.person .role { margin-top: 4px; font-size: 15px; }
+.list-row {
+    display: flex; justify-content: space-between; gap: 16px;
+    border-top: 1px solid var(--color-brand-red);
+    padding: 18px 0; font-size: 22px;
+}
+.project-row:hover .project-name { color: var(--color-brand-red); }
+
+/* ---------- Sponsor logos (homepage) ---------- */
+.sponsor-grid {
+    margin: 0; padding: 0; list-style: none;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); column-gap: 24px; row-gap: 12px;
+}
+.sponsor-grid a { display: block; }
+/* The white band behind the logos */
+.sponsors-logos { background: #fff; color: #000; }
+.sponsors-logos a:focus-visible { outline-color: var(--color-brand-red); }
+/* Each logo sits at the left of its cell, so the logos line up with the page's left margin */
+.sponsor-tile {
+    display: flex; align-items: center; justify-content: flex-start;
+    height: 112px; padding: 16px 0; box-sizing: border-box;
+}
+.sponsor-tile img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; object-position: left center; }
+.sponsor-grid a:hover .sponsor-tile img { opacity: 0.7; }
+.sponsor-name { display: block; border-top: 1px solid var(--color-brand-red); padding: 12px 0 14px; font-size: 17px; }
+@media (max-width: 760px) { .sponsor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sponsor-tile { height: 88px; } }
+
+/* ---------- Executive team (homepage) ---------- */
+.team-grid {
+    margin: 0; padding: 0; list-style: none;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; row-gap: 40px;
+}
+.team-photo { display: block; width: 100%; aspect-ratio: 1 / 1; height: auto; }
+/* Empty square shown until a headshot is added */
+.team-photo-empty { border: 1px solid var(--color-brand-red); box-sizing: border-box; }
+.team-name { margin: 16px 0 0; font-size: 22px; font-weight: 700; line-height: 1.15; }
+.team-role { margin: 4px 0 0; font-size: 15px; }
+@media (max-width: 760px) {
+    .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; row-gap: 28px; }
+    .team-name { font-size: 18px; }
+}
+
+/* ---------- Subteam text (from src/subteams/) ---------- */
+.subteam-text { font-size: 17px; line-height: 1.45; }
+.subteam-text p { margin: 0; }
+.subteam-text p + p { margin-top: 0.8em; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 760px) {
+    .grid-12 { padding-inline: 20px; row-gap: 24px; }
+    .grid-12 > *:not(.bleed) { grid-column: 1 / -1 !important; }
+    .list-row { font-size: 18px; }
+    .hide-sm { display: none; }
+    .hero-title { grid-row: auto; }
+    .hero-arrow { grid-row: auto; order: -1; width: 45% !important; justify-self: start; }
+    .site-logo img { height: 24px; }
+}
+
+/* ---------- Animations ----------
+   The "anim" class is added to <html> by base.astro, but only for visitors whose
+   device does not ask for reduced motion. Without it, everything shows normally.
+*/
+
+/* Red lines draw from left to right the first time they scroll into view.
+   Only on pages that ask for it with <Base drawLines> (the homepage). */
+html.draw-lines .rule::after,
+html.draw-lines .line-top::before {
+    transform: scaleX(0);
+    transition: transform 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+}
+html.draw-lines .rule.in-view::after,
+html.draw-lines .line-top.in-view::before { transform: scaleX(1); }
+
+/* Homepage headline: each line slides up in turn when the page loads. */
+.reveal-line { display: block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.reveal-line > span { display: block; }
+html.anim .reveal-line > span { animation: line-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+html.anim .reveal-line:nth-child(2) > span { animation-delay: 0.12s; }
+html.anim .reveal-line:nth-child(3) > span { animation-delay: 0.24s; }
+html.anim .reveal-after { animation: fade-in 0.8s ease 0.6s both; }
+html.anim .hero-arrow { animation: arrow-in 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both; }
+@keyframes arrow-in { from { opacity: 0; transform: translate(-40px, 24px); } to { opacity: 1; transform: none; } }
+@keyframes line-up { from { transform: translateY(105%); } to { transform: translateY(0); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Hover details (only on devices with a mouse) */
+.zoom-frame { display: block; overflow: hidden; }
+.zoom-frame > img { display: block; }
+.arrow { display: inline-block; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    /* Photos zoom in slightly inside their frame. */
+    .zoom-frame > img { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    a:hover .zoom-frame > img,
+    a.zoom-frame:hover > img { transform: scale(1.04); }
+    /* Arrows nudge to the right. */
+    .arrow { transition: transform 0.25s ease; }
+    a:hover .arrow { transform: translateX(6px); }
 }
