@@ -54,7 +54,7 @@ h1, h2, h3, h4, p, li, dt, dd { transition: color 0.15s; }
 }
 .hero-headline { grid-column: 1 / -1; position: relative; }
 .hero-title { position: relative; z-index: 2; }
-.display.hero-title { font-size: min(calc((100vw - 96px) / 4.15), 36svh); line-height: 0.84; white-space: nowrap; }
+.display.hero-title { font-size: min(calc((100vw - 96px) / 4.15), 31svh); line-height: 0.98; white-space: nowrap; }
 .hero-title .reveal-line { display: block; }
 /* Line breaks that only apply on phones (each word of the headline on its own line) */
 .phone-only { display: none; }

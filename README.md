@@ -398,9 +398,10 @@ about 800 px wide.
 - **Hero headline ("We push the limits."):** two giant lines on computers
   ("We push" / "the limits."), four centred words on phones. The lines are in
   `src/pages/index.astro`; each `<br class="phone-only" />` is a line break that
-  only shows on phones. The size (`min(calc((100vw - 96px) / 4.15), 36svh)` in `src/styles/global.css`,
+  only shows on phones. The size (`min(calc((100vw - 96px) / 4.15), 31svh)` in `src/styles/global.css`,
   `.display.hero-title`) makes the longer line fill the page width without the
-  hero growing taller than the screen. If you change the words, adjust that size.
+  hero growing taller than the screen. The line spacing (`line-height: 0.98`) is
+  just enough to keep the "p" of "push" from touching the line below. If you change the words, adjust that size.
 - **Division and gallery pictures:** put a new file in `public/media/` and
   change its `src` in `src/pages/index.astro`. Resize photos to about 1600 px
   wide first, so the page loads quickly.
