@@ -102,6 +102,104 @@ const navLinks = [
                 window.matchMedia("(min-width: 761px)").addEventListener("change", function (m) { if (m.matches) setOpen(false); });
             })();
 
+            // Back to top: a small rocket lifts off from the footer link and flies up the screen,
+            // leaving a red trail, while the page scrolls back to the top.
+            (function () {
+                if (!document.documentElement.classList.contains("anim")) return;
+                document.querySelectorAll('footer a[href="#top"]').forEach(function (link) {
+                    link.addEventListener("click", function () {
+                        var r = link.getBoundingClientRect();
+                        var ship = document.createElement("div");
+                        ship.className = "top-rocket";
+                        ship.setAttribute("aria-hidden", "true");
+                        ship.innerHTML = '<svg viewBox="0 0 12 28" width="12" height="28"><path d="M6 0 L10 8 L10 20 L12 25 L12 28 L8 25 L4 25 L0 28 L0 25 L2 20 L2 8 Z" fill="#fff" /></svg><span class="top-rocket-flame"></span>';
+                        ship.style.left = (r.right - 10) + "px";
+                        ship.style.top = (r.top - 34) + "px";
+                        document.body.appendChild(ship);
+                        var climb = r.top + 120;
+                        ship.animate([
+                            { transform: "translate(0, 0)" },
+                            { transform: "translate(0, 3px)", offset: 0.12 },
+                            { transform: "translate(0, -" + climb + "px)" }
+                        ], { duration: 1100, easing: "cubic-bezier(0.55, 0, 0.9, 0.4)", fill: "forwards" })
+                            .onfinish = function () { ship.remove(); };
+                    });
+                });
+            })();
+
+            // Text decode: big headings scramble through random characters, then settle left to right
+            // the first time they scroll into view. Screen readers get the real text throughout.
+            (function () {
+                if (!document.documentElement.classList.contains("anim") || !("IntersectionObserver" in window)) return;
+                var heads = document.querySelectorAll("main h2.title-lg, main h3.title-md");
+                if (!heads.length) return;
+                var glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+/<>=";
+                function decode(el) {
+                    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                    var nodes = [], n;
+                    while ((n = walker.nextNode())) if (n.nodeValue.trim()) nodes.push({ node: n, text: n.nodeValue });
+                    var total = nodes.reduce(function (s, o) { return s + o.text.length; }, 0);
+                    if (!total) return;
+                    el.setAttribute("aria-label", el.textContent.trim());
+                    var start = performance.now(), duration = Math.min(900, 300 + total * 25);
+                    (function frame(now) {
+                        var settled = Math.floor(((now - start) / duration) * total), seen = 0;
+                        nodes.forEach(function (o) {
+                            var out = "";
+                            for (var i = 0; i < o.text.length; i++, seen++) {
+                                var ch = o.text[i];
+                                out += (seen < settled || ch === " " || ch === "\n") ? ch : glyphs[Math.floor(Math.random() * glyphs.length)];
+                            }
+                            o.node.nodeValue = out;
+                        });
+                        if (settled < total) requestAnimationFrame(frame);
+                        else { nodes.forEach(function (o) { o.node.nodeValue = o.text; }); el.removeAttribute("aria-label"); }
+                    })(start);
+                }
+                var observer = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (e) {
+                        if (e.isIntersecting) { observer.unobserve(e.target); decode(e.target); }
+                    });
+                }, { threshold: 0.6 });
+                heads.forEach(function (h) { observer.observe(h); });
+            })();
+
+            // Dithered photo reveal: photos appear through an ordered-dither pixel pattern the first time
+            // they scroll into view. Not for visitors who ask for less motion, and not for logos.
+            (function () {
+                if (!document.documentElement.classList.contains("anim") || !("IntersectionObserver" in window)) return;
+                var imgs = Array.prototype.filter.call(document.querySelectorAll("main img"), function (img) {
+                    return !img.closest(".hero, .sponsor-wall, .sponsors-logos, .sponsor-grid") && !/logo/i.test(img.src);
+                });
+                if (!imgs.length) return;
+                // 17 mask tiles, from nothing showing to everything showing, in an 8 × 8 ordered-dither pattern
+                // with 4 px pixels (a 32 px tile).
+                var bayer = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,
+                             3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
+                var tiles = [];
+                for (var k = 0; k <= 16; k++) {
+                    var c = document.createElement("canvas"); c.width = c.height = 32;
+                    var g = c.getContext("2d"); g.fillStyle = "#000";
+                    for (var i = 0; i < 64; i++) if (bayer[i] < k * 4) g.fillRect((i % 8) * 4, Math.floor(i / 8) * 4, 4, 4);
+                    tiles.push("url(" + c.toDataURL() + ")");
+                }
+                function setMask(img, k) {
+                    var m = k >= 16 ? "none" : tiles[k];
+                    img.style.webkitMaskImage = m; img.style.maskImage = m;
+                    img.style.webkitMaskSize = img.style.maskSize = "32px 32px";
+                }
+                function reveal(img) {
+                    var k = 0;
+                    (function step() { k += 2; setMask(img, k); if (k < 16) setTimeout(step, 30); })();
+                }
+                var observer = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (e) {
+                        if (e.isIntersecting) { observer.unobserve(e.target); reveal(e.target); }
+                    });
+                }, { threshold: 0.15 });
+                imgs.forEach(function (img) { setMask(img, 0); observer.observe(img); });
+            })();
+
             // Draw each red line (.rule and .line-top) the first time it scrolls into view.
             (function () {
                 var lines = document.querySelectorAll(".rule, .line-top");

@@ -360,3 +360,14 @@ html.anim .reveal-after { animation: fade-in 0.8s ease 0.6s both; }
 @media (max-width: 760px) {
     .sponsor-cta { justify-self: start !important; margin-top: 20px; }
 }
+
+/* ---------- Back-to-top rocket (every page) ----------
+   Made by the script in base.astro when "Back to top" is clicked; it flies up and is removed. */
+.top-rocket { position: fixed; z-index: 60; width: 12px; height: 28px; pointer-events: none; }
+.top-rocket svg { display: block; }
+.top-rocket-flame {
+    position: absolute; left: 3px; top: 26px; width: 6px; height: 70px;
+    background: linear-gradient(to bottom, #fff 0, var(--color-brand-red) 18%, rgba(255, 59, 47, 0) 100%);
+    transform-origin: top; animation: top-rocket-flame 0.08s steps(2) infinite alternate;
+}
+@keyframes top-rocket-flame { from { transform: scaleY(0.8); } to { transform: scaleY(1.05); } }
