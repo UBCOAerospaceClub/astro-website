@@ -518,21 +518,16 @@ Miss a deadline, buy the team pizza. The tracker is a hidden page at
 search engines are asked not to list it. Anyone who has the address can still
 open it, so keep it to the joke.
 
-The debts are a list in `src/data/pizza.ts`. To log one, add a line:
+The page is one ranked list: who owes the most pizzas at the top. The list is
+in `src/data/pizza.ts`. For each missed deadline, add a line:
 
 ```ts
-{ name: "Alex", reason: "Avionics bay CAD", date: "2026-12-08" },
+{ name: "Alex", reason: "Avionics bay CAD" },
 ```
 
-When the pizza shows up, add the day it was paid:
-
-```ts
-{ name: "Alex", reason: "Avionics bay CAD", date: "2026-12-08", paid: "2026-12-12" },
-```
-
-Add `pizzas: 2` for a double. Spell a name the same way every time so it adds
-up on the leaderboard ("Hall of shame": most pizzas ever first, top three on a
-podium). The page is `src/pages/pizza.astro`.
+When the pizza shows up, add `paid: true` to that line and it stops counting.
+Spell a name the same way every time so it adds up. The page is
+`src/pages/pizza.astro`.
 
 ## 7. How to publish your changes (the git workflow)
 

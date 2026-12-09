@@ -1,159 +1,58 @@
 ---
 // The pizza tracker: a hidden page at /pizza. It isn't in the menu or linked from any page,
 // and search engines are asked not to list it (noindex). Anyone with the address can still open it.
-// The debts are in src/data/pizza.ts.
+// The list is in src/data/pizza.ts.
 import Base from "../layouts/base.astro";
 import { pizzaLog } from "../data/pizza";
 
-const entries = pizzaLog.map((e) => ({ ...e, pizzas: e.pizzas ?? 1 }));
-// Newest first
-const log = [...entries].sort((a, b) => b.date.localeCompare(a.date));
-
-// One row per person: pizzas still owed, and pizzas already bought
-const people = new Map<string, { name: string; owed: number; bought: number }>();
-for (const e of entries) {
-    const p = people.get(e.name) ?? { name: e.name, owed: 0, bought: 0 };
-    if (e.paid) p.bought += e.pizzas; else p.owed += e.pizzas;
-    people.set(e.name, p);
-}
-// The leaderboard: most pizzas ever (owed + bought) first; ties go to whoever still owes more.
-// People with the same total and the same owed share a rank (1, 1, 3).
-const sorted = [...people.values()]
-    .map((p) => ({ ...p, total: p.owed + p.bought }))
-    .sort((a, b) => b.total - a.total || b.owed - a.owed || a.name.localeCompare(b.name));
-const board = sorted.map((p, i) => ({
-    ...p,
-    rank: sorted.findIndex((q) => q.total === p.total && q.owed === p.owed) + 1,
-}));
-const podium = board.slice(0, 3);
-const rest = board.slice(3);
-const totalOwed = board.reduce((s, p) => s + p.owed, 0);
-const totalBought = board.reduce((s, p) => s + p.bought, 0);
-
-const formatDate = (d: string) =>
-    new Date(d + "T12:00:00Z").toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+// Pizzas still owed, per person, most first. Paid ones don't count.
+const owed = new Map<string, number>();
+for (const e of pizzaLog) if (!e.paid) owed.set(e.name, (owed.get(e.name) ?? 0) + 1);
+const board = [...owed].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 const plural = (n: number) => (n === 1 ? "pizza" : "pizzas");
-// One red pizza slice (a pizza still owed)
+
+// One red pizza slice per pizza owed
 const slice = '<svg viewBox="0 0 20 24" width="20" height="24"><path d="M1 3 Q10 -1 19 3 L10 23 Z" fill="#FF3B2F" /><path d="M1 3 Q10 -1 19 3" stroke="#fff" stroke-width="3" fill="none" /><circle cx="8" cy="8" r="1.8" fill="#000" /><circle cx="12.5" cy="12" r="1.8" fill="#000" /><circle cx="9.5" cy="16" r="1.5" fill="#000" /></svg>';
 ---
 
 <Base title="Pizza — UBCO Aerospace" noindex>
-    <section class="grid-12 rule" style="padding-top: 72px; padding-bottom: 48px; row-gap: 40px">
+    <section class="grid-12 rule" style="padding-top: 72px; padding-bottom: 72px; row-gap: 40px">
         <h1 class="display" style="grid-column: 1 / -1">Pizza.</h1>
-        <p class="lead" style="grid-column: 1 / span 8">Miss a deadline, buy the team pizza. No exceptions, no excuses, no pineapple debates.</p>
-        <div class="pizza-stats" style="grid-column: 1 / -1">
-            <div class="line-top thick pizza-stat">
-                <p class="stat-number">{totalOwed}</p>
-                <p class="stat-label">{plural(totalOwed)} owed to the team</p>
-            </div>
-            <div class="line-top thick pizza-stat">
-                <p class="stat-number">{totalBought}</p>
-                <p class="stat-label">{plural(totalBought)} delivered</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- The leaderboard: the top three on the podium, everyone else in numbered rows.
-         Each red slice is one pizza still owed; the number is every pizza they've ever owed. -->
-    <section class="grid-12 rule" style="padding-top: 48px; padding-bottom: 72px; row-gap: 32px">
-        <h2 class="title-lg" style="grid-column: 1 / -1">Hall of shame</h2>
+        <p class="lead" style="grid-column: 1 / span 8">Miss a deadline, buy the team pizza.</p>
         {board.length === 0 ? (
             <p class="lead" style="grid-column: 1 / span 8">Nobody owes pizza. Yet.</p>
         ) : (
-            <>
-                <ol class="pizza-podium" style="grid-column: 1 / -1">
-                    {podium.map((p) => (
-                        <li class:list={["pizza-podium-place", "line-top", { thick: p.rank === 1 }]}>
-                            <p class="pizza-rank"><span class="sr-only">Rank </span>{p.rank}</p>
-                            <p class="pizza-podium-name">{p.name}</p>
-                            <p class="pizza-podium-total">{p.total} {plural(p.total)}</p>
-                            <p class="pizza-podium-detail">{p.owed} owed · {p.bought} bought</p>
-                            <span class="pizza-slices" aria-hidden="true">
-                                {Array.from({ length: Math.min(p.owed, 12) }, () => <Fragment set:html={slice} />)}
-                            </span>
-                        </li>
-                    ))}
-                </ol>
-                {rest.length > 0 && (
-                    <ol class="pizza-board" style="grid-column: 1 / -1">
-                        {rest.map((p) => (
-                            <li class="pizza-board-row">
-                                <span class="pizza-row-rank"><span class="sr-only">Rank </span>{String(p.rank).padStart(2, "0")}</span>
-                                <span class="pizza-name">{p.name}</span>
-                                <span class="pizza-slices" aria-hidden="true">
-                                    {Array.from({ length: Math.min(p.owed, 12) }, () => <Fragment set:html={slice} />)}
-                                </span>
-                                <span class="pizza-row-total">{p.total}<span class="sr-only"> {plural(p.total)}, {p.owed} owed</span></span>
-                            </li>
-                        ))}
-                    </ol>
-                )}
-            </>
-        )}
-    </section>
-
-    <!-- The log: every missed deadline, newest first -->
-    {log.length > 0 && (
-        <section class="grid-12 rule" style="padding-top: 48px; padding-bottom: 72px; row-gap: 32px">
-            <h2 class="title-lg" style="grid-column: 1 / -1">The log</h2>
-            <ol class="pizza-log" style="grid-column: 1 / -1">
-                {log.map((e) => (
-                    <li class="pizza-log-row">
-                        <span class="pizza-log-date">{formatDate(e.date)}</span>
-                        <span class="pizza-log-who"><strong>{e.name}</strong> — {e.reason}{e.pizzas > 1 && ` (${e.pizzas} pizzas)`}</span>
-                        <span class:list={["pizza-log-status", { owed: !e.paid }]}>{e.paid ? `Paid ${formatDate(e.paid)}` : "Owed"}</span>
+            <ol class="pizza-board" style="grid-column: 1 / -1">
+                {board.map((p, i) => (
+                    <li class:list={["pizza-row", { top: i === 0 }]}>
+                        <span class="pizza-rank">{i + 1}</span>
+                        <span class="pizza-name">{p.name}</span>
+                        <span class="pizza-slices" aria-hidden="true">
+                            {Array.from({ length: Math.min(p.count, 10) }, () => <Fragment set:html={slice} />)}
+                        </span>
+                        <span class="pizza-count">{p.count}<span class="sr-only"> {plural(p.count)} owed</span></span>
                     </li>
                 ))}
             </ol>
-        </section>
-    )}
+        )}
+    </section>
 </Base>
 
 <style>
-    .pizza-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; }
-    .pizza-stat { padding-top: 20px; }
-
-    .pizza-podium, .pizza-board, .pizza-log { margin: 0; padding: 0; list-style: none; }
-    .pizza-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; row-gap: 32px; }
-    .pizza-podium-place { padding-top: 20px; }
-    .pizza-podium-place p { margin: 0; }
-    .pizza-rank { font-size: clamp(96px, 12vw, 176px); font-weight: 700; line-height: 0.85; letter-spacing: -0.06em; }
-    .pizza-podium-place.thick .pizza-rank { color: var(--color-brand-red); }
-    .pizza-podium-name { margin-top: 20px !important; font-size: clamp(28px, 2.8vw, 40px); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; }
-    .pizza-podium-total { margin-top: 8px !important; font-size: 22px; }
-    .pizza-podium-detail { margin-top: 4px !important; font-size: 15px; }
-    .pizza-podium-place .pizza-slices { margin-top: 16px; }
-
-    .pizza-board { margin-top: 16px; }
-    .pizza-board-row {
-        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 4fr) minmax(0, 5fr) minmax(0, 2fr); column-gap: 24px; align-items: center;
-        border-top: 1px solid var(--color-brand-red); padding: 18px 0; font-size: 22px;
+    .pizza-board { margin: 0; padding: 0; list-style: none; }
+    .pizza-row {
+        display: grid; grid-template-columns: 3ch minmax(0, 5fr) minmax(0, 5fr) 3ch; column-gap: 24px; align-items: center;
+        border-top: 1px solid var(--color-brand-red); padding: 20px 0;
+        font-size: clamp(24px, 2.8vw, 40px); font-weight: 700; letter-spacing: -0.02em;
     }
-    .pizza-row-rank { font-variant-numeric: tabular-nums; }
-    .pizza-name { font-weight: 700; }
-    .pizza-row-total { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pizza-row.top .pizza-rank { color: var(--color-brand-red); }
+    .pizza-rank, .pizza-count { font-variant-numeric: tabular-nums; }
+    .pizza-count { text-align: right; }
     .pizza-slices { display: flex; flex-wrap: wrap; gap: 4px; }
     .pizza-slices :global(svg) { display: block; }
 
-    .pizza-log-row {
-        display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 8fr) minmax(0, 2fr); column-gap: 24px; align-items: baseline;
-        border-top: 1px solid var(--color-brand-red); padding: 18px 0; font-size: 18px;
-    }
-    .pizza-log-date { font-size: 15px; }
-    .pizza-log-status { text-align: right; font-size: 15px; }
-    .pizza-log-status.owed { color: var(--color-brand-red); font-weight: 700; }
-
     @media (max-width: 760px) {
-        .pizza-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
-        .pizza-podium { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
-        /* On phones the big rank number sits to the left of the name */
-        .pizza-podium-place { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 12px; align-items: start; }
-        .pizza-podium-place > :not(.pizza-rank) { grid-column: 2; }
-        .pizza-rank { grid-row: 1 / span 4; font-size: 88px; }
-        .pizza-podium-name { margin-top: 4px !important; }
-        .pizza-board-row { grid-template-columns: 2.2em minmax(0, 1fr) auto; column-gap: 12px; font-size: 18px; }
-        .pizza-board-row .pizza-slices { display: none; }
-        .pizza-log-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; font-size: 16px; }
-        .pizza-log-who { grid-column: 1 / -1; grid-row: 2; }
+        .pizza-row { grid-template-columns: 2ch minmax(0, 1fr) auto; column-gap: 12px; }
+        .pizza-slices { display: none; }
     }
 </style>
