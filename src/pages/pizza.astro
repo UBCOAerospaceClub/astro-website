@@ -18,9 +18,8 @@ const slice = '<svg viewBox="0 0 20 24" width="20" height="24"><path d="M1 3 Q10
 <Base title="Pizza — UBCO Aerospace" noindex>
     <section class="grid-12 rule" style="padding-top: 72px; padding-bottom: 72px; row-gap: 40px">
         <h1 class="display" style="grid-column: 1 / -1">Pizza.</h1>
-        <p class="lead" style="grid-column: 1 / span 8">Miss a deadline, buy the team pizza.</p>
         {board.length === 0 ? (
-            <p class="lead" style="grid-column: 1 / span 8">Nobody owes pizza. Yet.</p>
+            <p class="lead" style="grid-column: 1 / span 8">Nobody owes pizza (yet).</p>
         ) : (
             <ol class="pizza-board" style="grid-column: 1 / -1">
                 {board.map((p, i) => (
