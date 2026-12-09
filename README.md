@@ -511,6 +511,28 @@ The Join page (`/join`) is `src/pages/join.astro`. The Rubric sign-up link, the
 Discord link and the email address are in `src/data/club.ts`. The subteam names
 on the page come from the subteam files by themselves (Task F).
 
+### Task K — Log a pizza debt (the hidden pizza tracker)
+
+Miss a deadline, buy the team pizza. The tracker is a hidden page at
+`ubcoaerospace.ca/pizza`: it isn't in the menu or linked from any page, and
+search engines are asked not to list it. Anyone who has the address can still
+open it, so keep it to the joke.
+
+The debts are a list in `src/data/pizza.ts`. To log one, add a line:
+
+```ts
+{ name: "Alex", reason: "Avionics bay CAD", date: "2026-12-08" },
+```
+
+When the pizza shows up, add the day it was paid:
+
+```ts
+{ name: "Alex", reason: "Avionics bay CAD", date: "2026-12-08", paid: "2026-12-12" },
+```
+
+Add `pizzas: 2` for a double. Spell a name the same way every time so it adds
+up on the board. The page is `src/pages/pizza.astro`.
+
 ## 7. How to publish your changes (the git workflow)
 
 This is the part people find scariest, but it's really just four steps:

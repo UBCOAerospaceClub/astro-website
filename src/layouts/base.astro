@@ -4,7 +4,8 @@ import '../styles/global.css';
 // title: the text in the browser tab.
 // current: which page this is ("uav", "rocketry", "fixed-wing", "gallery", "sponsors" or "join"), to underline it in the menu.
 // drawLines: set to true to make the red lines draw across as they scroll into view (used on the homepage).
-const { title = "UBCO Aerospace", current = "", drawLines = false } = Astro.props;
+// noindex: set to true to keep a page out of Google and other search engines (used on hidden pages).
+const { title = "UBCO Aerospace", current = "", drawLines = false, noindex = false } = Astro.props;
 
 const navLinks = [
     { href: "/#about", label: "About" },
@@ -26,6 +27,7 @@ const navLinks = [
         <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <title>{title}</title>
+        {noindex && <meta name="robots" content="noindex, nofollow" />}
         <script is:inline define:vars={{ drawLines }}>
             // Turn on the animations in global.css, unless the visitor's device asks for less motion.
             if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
