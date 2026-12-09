@@ -1,0 +1,60 @@
+---
+// The pizza tracker: a hidden page at /pizza. Deliberately silly: no header, menu, footer or club
+// branding (it doesn't use the base layout), just the rabbit and Comic Sans (Comic Neue from
+// Google Fonts on phones, which don't have Comic Sans). It isn't linked from any page, and search engines are asked not to list it.
+// Pizza is owed by Rocketry subteams; the numbers are in src/data/pizza.ts.
+// The background picture is public/pizza/rabbit.jpg.
+import { pizzas } from "../data/pizza";
+
+// Every Rocketry subteam (from src/subteams/rocketry/) with its number from pizza.ts, most first.
+// A team missing from pizza.ts shows 0; a name that isn't a subteam stops the build.
+const subteamFiles = import.meta.glob<{ frontmatter: { name: string } }>("../subteams/rocketry/*.md", { eager: true });
+const teams = Object.entries(subteamFiles)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, file]) => file.frontmatter.name);
+for (const name of Object.keys(pizzas)) {
+    if (!teams.includes(name)) throw new Error(`src/data/pizza.ts: "${name}" isn't a Rocketry subteam. Use one of: ${teams.join(", ")}.`);
+}
+const board = teams
+    .map((team, order) => ({ team, order, count: pizzas[team] ?? 0 }))
+    .sort((a, b) => b.count - a.count || a.order - b.order);
+---
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex, nofollow" />
+        <title>Pizza</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap" rel="stylesheet" />
+    </head>
+    <body>
+        <main>
+            <h1>pizza time !!!!!</h1>
+            <ol>
+                {board.map((t) => (
+                    <li><span>{t.team}</span><span>{t.count}</span></li>
+                ))}
+            </ol>
+        </main>
+    </body>
+</html>
+
+<style is:global>
+    html { background: #000; }
+    body {
+        margin: 0; min-height: 100svh; color: #fff;
+        font-family: "Comic Sans MS", "Comic Sans", "Comic Neue", cursive; font-weight: 700;
+        background:
+            linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+            #000 url("/pizza/rabbit.jpg") center 40% / cover no-repeat fixed;
+        display: grid; place-items: center;
+    }
+    main { width: min(720px, 100% - 48px); padding: 48px 0; text-align: center; }
+    h1 { margin: 0 0 32px; font-size: clamp(44px, 9vw, 96px); line-height: 1.05; white-space: pre-wrap; }
+    ol { max-width: 560px; margin: 0 auto; padding: 0; list-style: none; }
+    li { display: flex; justify-content: space-between; gap: 24px; font-size: clamp(24px, 5vw, 40px); line-height: 1.4; }
+</style>

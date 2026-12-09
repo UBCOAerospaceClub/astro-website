@@ -511,6 +511,35 @@ The Join page (`/join`) is `src/pages/join.astro`. The Rubric sign-up link, the
 Discord link and the email address are in `src/data/club.ts`. The subteam names
 on the page come from the subteam files by themselves (Task F).
 
+### Task K — Log a pizza debt (the hidden pizza tracker)
+
+Miss a deadline, buy the team pizza. The tracker is a hidden page at
+`ubcoaerospace.ca/pizza`: it isn't in the menu or linked from any page, and
+search engines are asked not to list it. Anyone who has the address can still
+open it, so keep it to the joke.
+
+It's deliberately silly: no header, menu, footer or club branding, just the
+rabbit picture and Comic Sans (Comic Neue on phones). It doesn't use the
+site's usual layout or styles, so changes to the rest of the site don't touch it.
+
+Pizza is owed by Rocketry subteams. The page lists every subteam with the
+pizzas it owes, most first. The numbers are in `src/data/pizza.ts`:
+
+```ts
+"Avionics": 2,
+"Recovery": 1,
+```
+
+Change a number: up when a team misses a deadline, down when they bring the
+pizza. The quickest way is on GitHub: open `src/data/pizza.ts`, click the
+pencil (Edit), change the number and click **Commit changes**. The live page
+updates in about a minute. Keep the team names exactly as they are; a
+misspelled name stops the update (the Actions tab shows a red ✗ and a message
+listing the right names) and the page keeps its old numbers.
+
+The page is `src/pages/pizza.astro`; the background picture is
+`public/pizza/rabbit.jpg`.
+
 ## 7. How to publish your changes (the git workflow)
 
 This is the part people find scariest, but it's really just four steps:
