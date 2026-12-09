@@ -386,14 +386,14 @@ about 800 px wide.
   tiny image, `public/media/hero-dither.png`, stretched to the hero's height. It
   is made by `scripts/make-hero-dither.cjs`; the command to remake it is at the
   top of that file.
-- **Hero clips:** after 5 seconds of the rocket, the hero plays clips in order
+- **Hero clips:** after 7 seconds of the rocket, the hero plays clips in order
   behind the headline (which stays up but shrinks to half size), then goes back
   to the rocket. Now: the
   launch (`public/media/hero-loop.mp4`, still `hero-poster.jpg`), then the drone
   flight (`public/media/hero-drone.mp4`, still `hero-drone-poster.jpg`). Each is
   a muted MP4 under about 10 seconds and 5 MB. They are the
   `<video class="hero-clip">` lines in `src/pages/index.astro` and play top to
-  bottom; to add one, copy a line. To change the 5 seconds, change the `5000`
+  bottom; to add one, copy a line. To change the 7 seconds, change the `7000`
   values in the hero script there. On phones the clips are cropped taller.
 - **Rocket fly-in:** the rocket glides in nose-first from the right (rises from
   below on phones) when the page opens and each time it comes back after the

@@ -74,7 +74,7 @@ const countdowns = [
          - hero-rocket-poster.png: a still with a see-through background, shown before the video loads
            and to visitors who ask their device for less motion.
          All three are a wide band (1920 × 284, about 7 : 1).
-         After 5 seconds the rocket fades out and the clips below play in order, filling the hero behind
+         After 7 seconds the rocket fades out and the clips below play in order, filling the hero behind
          the headline, which stays up. When the last clip ends, the rocket comes back, and it repeats.
          Each clip is a muted MP4 (under ~10 seconds and ~5 MB) in public/media/ with a still (poster).
          To add a clip, copy one <video class="hero-clip"> line; they play top to bottom. -->
@@ -120,7 +120,7 @@ const countdowns = [
                 v.replaceWith(img);
             }
 
-            // After 5 seconds of rocket, play the clips in order; after the last one, back to the rocket.
+            // After 7 seconds of rocket, play the clips in order; after the last one, back to the rocket.
             // Visitors who ask for less motion stay on the rocket.
             const hero = document.querySelector(".hero");
             const clips = [...document.querySelectorAll(".hero-clip")];
@@ -131,7 +131,7 @@ const countdowns = [
                     hero.classList.remove("show-clips");
                     clips.forEach((c) => c.classList.remove("on"));
                     current = null;
-                    setTimeout(() => playClip(0), 5000);
+                    setTimeout(() => playClip(0), 7000);
                     return;
                 }
                 const clip = clips[i];
@@ -142,13 +142,13 @@ const countdowns = [
                     current = clip;
                     hero.classList.add("show-clips");
                     clips.forEach((c) => c.classList.toggle("on", c === clip));
-                }).catch(() => setTimeout(() => playClip(0), 5000)); // could not play: stay on the rocket, try again later
+                }).catch(() => setTimeout(() => playClip(0), 7000)); // could not play: stay on the rocket, try again later
             };
             // Browsers pause videos in a hidden tab; carry on when the visitor comes back.
             document.addEventListener("visibilitychange", () => {
                 if (!document.hidden && current && current.paused) current.play().catch(() => {});
             });
-            setTimeout(() => playClip(0), 5000);
+            setTimeout(() => playClip(0), 7000);
         })();
     </script>
 
