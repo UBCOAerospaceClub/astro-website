@@ -519,7 +519,7 @@ search engines are asked not to list it. Anyone who has the address can still
 open it, so keep it to the joke.
 
 It's deliberately silly: no header, menu, footer or club branding, just the
-rabbit picture and a very cursive font (Great Vibes). It doesn't use the
+rabbit picture and Comic Sans (Comic Neue on phones). It doesn't use the
 site's usual layout or styles, so changes to the rest of the site don't touch it.
 
 Pizza is owed by Rocketry subteams. The page lists every subteam with the
