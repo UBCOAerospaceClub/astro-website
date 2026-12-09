@@ -523,16 +523,21 @@ rabbit picture and Comic Sans (Comic Neue on phones). It doesn't use the
 site's usual layout or styles, so changes to the rest of the site don't touch it.
 
 Pizza is owed by Rocketry subteams. The page lists every subteam with the
-pizzas it owes, most first. The list is in `src/data/pizza.ts`. For each missed
-deadline, add a line with the subteam's name exactly as it is on the Rocketry
-page (a misspelled name stops the build and says which names work):
+pizzas it owes, most first. The numbers are in `src/data/pizza.ts`:
 
 ```ts
-{ team: "Avionics", reason: "Flight computer firmware" },
+"Avionics": 2,
+"Recovery": 1,
 ```
 
-When the team brings the pizza, add `paid: true` to that line and it stops
-counting. The page is `src/pages/pizza.astro`; the background picture is
+Change a number: up when a team misses a deadline, down when they bring the
+pizza. The quickest way is on GitHub: open `src/data/pizza.ts`, click the
+pencil (Edit), change the number and click **Commit changes**. The live page
+updates in about a minute. Keep the team names exactly as they are; a
+misspelled name stops the update (the Actions tab shows a red ✗ and a message
+listing the right names) and the page keeps its old numbers.
+
+The page is `src/pages/pizza.astro`; the background picture is
 `public/pizza/rabbit.jpg`.
 
 ## 7. How to publish your changes (the git workflow)

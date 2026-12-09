@@ -1,11 +1,17 @@
 // The pizza tracker (the hidden page at /pizza). Miss a deadline, buy the team pizza.
-// Pizza is owed by Rocketry subteams. The team names are the "name" in each file in
-// src/subteams/rocketry/ (Aerostructures, Fluid Systems, Engine Dynamics, Thermobaric Systems,
-// Operations, Avionics, Recovery). A misspelled team name stops the build, so typos get caught.
 //
-// One line per missed deadline:
-//     { team: "Avionics", reason: "Flight computer firmware" },
-// When the team brings the pizza, add  paid: true  and it stops counting:
-//     { team: "Avionics", reason: "Flight computer firmware", paid: true },
-export const pizzaLog: { team: string; reason?: string; paid?: boolean }[] = [
-];
+// How many pizzas each Rocketry subteam owes. Change a number and commit:
+// up when a team misses a deadline, down when they bring the pizza.
+// The page sorts the teams itself, most pizzas first.
+//
+// The names must match the subteams in src/subteams/rocketry/. A misspelled name stops
+// the update, and the message lists the right names.
+export const pizzas: Record<string, number> = {
+    "Aerostructures": 0,
+    "Fluid Systems": 0,
+    "Engine Dynamics": 0,
+    "Thermobaric Systems": 0,
+    "Operations": 0,
+    "Avionics": 0,
+    "Recovery": 0,
+};

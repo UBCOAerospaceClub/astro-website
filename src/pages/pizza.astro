@@ -2,20 +2,21 @@
 // The pizza tracker: a hidden page at /pizza. Deliberately silly: no header, menu, footer or club
 // branding (it doesn't use the base layout), just the rabbit and Comic Sans (Comic Neue from
 // Google Fonts on phones, which don't have Comic Sans). It isn't linked from any page, and search engines are asked not to list it.
-// Pizza is owed by Rocketry subteams; the list is in src/data/pizza.ts.
+// Pizza is owed by Rocketry subteams; the numbers are in src/data/pizza.ts.
 // The background picture is public/pizza/rabbit.jpg.
-import { pizzaLog } from "../data/pizza";
+import { pizzas } from "../data/pizza";
 
-// Every Rocketry subteam (from src/subteams/rocketry/), with the pizzas it still owes, most first.
+// Every Rocketry subteam (from src/subteams/rocketry/) with its number from pizza.ts, most first.
+// A team missing from pizza.ts shows 0; a name that isn't a subteam stops the build.
 const subteamFiles = import.meta.glob<{ frontmatter: { name: string } }>("../subteams/rocketry/*.md", { eager: true });
 const teams = Object.entries(subteamFiles)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([, file]) => file.frontmatter.name);
-for (const e of pizzaLog) {
-    if (!teams.includes(e.team)) throw new Error(`src/data/pizza.ts: "${e.team}" isn't a Rocketry subteam. Use one of: ${teams.join(", ")}.`);
+for (const name of Object.keys(pizzas)) {
+    if (!teams.includes(name)) throw new Error(`src/data/pizza.ts: "${name}" isn't a Rocketry subteam. Use one of: ${teams.join(", ")}.`);
 }
 const board = teams
-    .map((team, order) => ({ team, order, count: pizzaLog.filter((e) => e.team === team && !e.paid).length }))
+    .map((team, order) => ({ team, order, count: pizzas[team] ?? 0 }))
     .sort((a, b) => b.count - a.count || a.order - b.order);
 ---
 
