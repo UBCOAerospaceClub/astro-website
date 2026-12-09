@@ -518,6 +518,10 @@ Miss a deadline, buy the team pizza. The tracker is a hidden page at
 search engines are asked not to list it. Anyone who has the address can still
 open it, so keep it to the joke.
 
+It's deliberately silly: no header, menu, footer or club branding, just the
+rabbit picture and a very cursive font (Great Vibes). It doesn't use the
+site's usual layout or styles, so changes to the rest of the site don't touch it.
+
 Pizza is owed by Rocketry subteams. The page lists every subteam with the
 pizzas it owes, most first. The list is in `src/data/pizza.ts`. For each missed
 deadline, add a line with the subteam's name exactly as it is on the Rocketry

@@ -1,12 +1,12 @@
 ---
-// The pizza tracker: a hidden page at /pizza. It isn't in the menu or linked from any page,
-// and search engines are asked not to list it (noindex). Anyone with the address can still open it.
-// Pizza is owed by Rocketry subteams; the list is in src/data/pizza.ts. The background picture is public/pizza/rabbit.jpg.
-import Base from "../layouts/base.astro";
+// The pizza tracker: a hidden page at /pizza. Deliberately silly: no header, menu, footer or club
+// branding (it doesn't use the base layout), just the rabbit and a very cursive font (Great Vibes,
+// from Google Fonts). It isn't linked from any page, and search engines are asked not to list it.
+// Pizza is owed by Rocketry subteams; the list is in src/data/pizza.ts.
+// The background picture is public/pizza/rabbit.jpg.
 import { pizzaLog } from "../data/pizza";
 
-// Every Rocketry subteam (from src/subteams/rocketry/), with the pizzas it still owes.
-// All teams show, most pizzas first; teams that owe the same keep their usual order.
+// Every Rocketry subteam (from src/subteams/rocketry/), with the pizzas it still owes, most first.
 const subteamFiles = import.meta.glob<{ frontmatter: { name: string } }>("../subteams/rocketry/*.md", { eager: true });
 const teams = Object.entries(subteamFiles)
     .sort(([a], [b]) => a.localeCompare(b))
@@ -18,46 +18,45 @@ const board = teams
     .map((team, order) => ({ team, order, count: pizzaLog.filter((e) => e.team === team && !e.paid).length }))
     .sort((a, b) => b.count - a.count || a.order - b.order);
 const anyOwed = board.some((t) => t.count > 0);
-const plural = (n: number) => (n === 1 ? "pizza" : "pizzas");
 ---
 
-<Base title="Pizza — UBCO Aerospace" noindex>
-    <section class="grid-12 rule pizza-page" style="padding-top: 72px; padding-bottom: 72px; row-gap: 40px">
-        <h1 class="display" style="grid-column: 1 / -1">Pizza.</h1>
-        {!anyOwed && <p class="lead" style="grid-column: 1 / span 8">Nobody owes pizza (yet).</p>}
-        <ol class="pizza-board" style="grid-column: 1 / span 6">
-            {board.map((t) => (
-                <li class="pizza-row">
-                    <span>{t.team}</span>
-                    <span class="pizza-count">{t.count}<span class="sr-only"> {plural(t.count)} owed</span></span>
-                </li>
-            ))}
-        </ol>
-    </section>
-</Base>
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex, nofollow" />
+        <title>Pizza</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
+    </head>
+    <body>
+        <main>
+            <h1>Pizza</h1>
+            {!anyOwed && <p class="none">Nobody owes pizza (yet).</p>}
+            <ol>
+                {board.map((t) => (
+                    <li><span>{t.team}</span><span>{t.count}</span></li>
+                ))}
+            </ol>
+        </main>
+    </body>
+</html>
 
-<style>
-    /* The picture fills the page under the header, darkened so the white text stays readable */
-    .pizza-page {
-        min-height: calc(100svh - 97px); box-sizing: border-box; align-content: start;
+<style is:global>
+    html { background: #000; }
+    body {
+        margin: 0; min-height: 100svh; color: #fff;
+        font-family: "Great Vibes", "Brush Script MT", cursive;
         background:
-            linear-gradient(to right, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.45) 60%, rgba(0, 0, 0, 0.25)),
-            #000 url("/pizza/rabbit.jpg") 70% 45% / cover no-repeat;
+            linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+            #000 url("/pizza/rabbit.jpg") center 40% / cover no-repeat fixed;
+        display: grid; place-items: center;
     }
-    .pizza-board { margin: 0; padding: 0; list-style: none; }
-    .pizza-row {
-        display: flex; justify-content: space-between; gap: 24px;
-        border-top: 1px solid var(--color-brand-red); padding: 18px 0;
-        font-size: clamp(24px, 2.8vw, 40px); font-weight: 700; letter-spacing: -0.02em;
-    }
-    .pizza-count { font-variant-numeric: tabular-nums; }
-
-    @media (max-width: 760px) {
-        .pizza-page {
-            min-height: calc(100svh - 72px);
-            background:
-                linear-gradient(to bottom, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.55)),
-                #000 url("/pizza/rabbit.jpg") 60% 40% / cover no-repeat;
-        }
-    }
+    main { width: min(560px, 100% - 48px); padding: 48px 0; text-align: center; }
+    h1 { margin: 0 0 24px; font-size: clamp(96px, 18vw, 180px); font-weight: 400; line-height: 1; }
+    .none { margin: 0 0 24px; font-size: clamp(32px, 5vw, 44px); }
+    ol { margin: 0; padding: 0; list-style: none; }
+    li { display: flex; justify-content: space-between; gap: 24px; font-size: clamp(34px, 6vw, 52px); line-height: 1.35; }
 </style>
