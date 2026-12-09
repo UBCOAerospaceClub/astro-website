@@ -51,8 +51,10 @@ const navLinks = [
             gtag('config', 'G-YZ4EVRE8CS');
         </script>
     </head>
-    <body>
-        <header id="top" class="grid-12 rule site-header" style="padding-top: 24px; padding-bottom: 24px; align-items: center">
+    <!-- id="top" is on the body, not the header: on phones the header is sticky (always on screen),
+         so "Back to top" pointing at it barely scrolled. -->
+    <body id="top">
+        <header class="grid-12 rule site-header" style="padding-top: 24px; padding-bottom: 24px; align-items: center">
             <!-- The club logo. File: public/media/logos/ubco-aerospace-wordmark.png -->
             <a href="/" class="site-logo" style="grid-column: 1 / span 3">
                 <img src="/media/logos/ubco-aerospace-wordmark.png" alt="UBCO Aerospace" width="1200" height="162" />
