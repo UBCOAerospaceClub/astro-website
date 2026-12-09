@@ -531,7 +531,8 @@ When the pizza shows up, add the day it was paid:
 ```
 
 Add `pizzas: 2` for a double. Spell a name the same way every time so it adds
-up on the board. The page is `src/pages/pizza.astro`.
+up on the leaderboard ("Hall of shame": most pizzas ever first, top three on a
+podium). The page is `src/pages/pizza.astro`.
 
 ## 7. How to publish your changes (the git workflow)
 
