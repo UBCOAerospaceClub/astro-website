@@ -7,7 +7,7 @@
 // The names must match the subteams in src/subteams/rocketry/. A misspelled name stops
 // the update, and the message lists the right names.
 export const pizzas: Record<string, number> = {
-    "Aerostructures": 0,
+    "Aerostructures": 1,
     "Fluid Systems": 0,
     "Engine Dynamics": 0,
     "Thermobaric Systems": 0,
