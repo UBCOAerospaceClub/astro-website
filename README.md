@@ -518,16 +518,18 @@ Miss a deadline, buy the team pizza. The tracker is a hidden page at
 search engines are asked not to list it. Anyone who has the address can still
 open it, so keep it to the joke.
 
-The page is one ranked list: who owes the most pizzas at the top. The list is
-in `src/data/pizza.ts`. For each missed deadline, add a line:
+Pizza is owed by Rocketry subteams. The page lists every subteam with the
+pizzas it owes, most first. The list is in `src/data/pizza.ts`. For each missed
+deadline, add a line with the subteam's name exactly as it is on the Rocketry
+page (a misspelled name stops the build and says which names work):
 
 ```ts
-{ name: "Alex", reason: "Avionics bay CAD" },
+{ team: "Avionics", reason: "Flight computer firmware" },
 ```
 
-When the pizza shows up, add `paid: true` to that line and it stops counting.
-Spell a name the same way every time so it adds up. The page is
-`src/pages/pizza.astro`.
+When the team brings the pizza, add `paid: true` to that line and it stops
+counting. The page is `src/pages/pizza.astro`; the background picture is
+`public/pizza/rabbit.jpg`.
 
 ## 7. How to publish your changes (the git workflow)
 

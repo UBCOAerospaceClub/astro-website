@@ -1,57 +1,63 @@
 ---
 // The pizza tracker: a hidden page at /pizza. It isn't in the menu or linked from any page,
 // and search engines are asked not to list it (noindex). Anyone with the address can still open it.
-// The list is in src/data/pizza.ts.
+// Pizza is owed by Rocketry subteams; the list is in src/data/pizza.ts. The background picture is public/pizza/rabbit.jpg.
 import Base from "../layouts/base.astro";
 import { pizzaLog } from "../data/pizza";
 
-// Pizzas still owed, per person, most first. Paid ones don't count.
-const owed = new Map<string, number>();
-for (const e of pizzaLog) if (!e.paid) owed.set(e.name, (owed.get(e.name) ?? 0) + 1);
-const board = [...owed].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+// Every Rocketry subteam (from src/subteams/rocketry/), with the pizzas it still owes.
+// All teams show, most pizzas first; teams that owe the same keep their usual order.
+const subteamFiles = import.meta.glob<{ frontmatter: { name: string } }>("../subteams/rocketry/*.md", { eager: true });
+const teams = Object.entries(subteamFiles)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, file]) => file.frontmatter.name);
+for (const e of pizzaLog) {
+    if (!teams.includes(e.team)) throw new Error(`src/data/pizza.ts: "${e.team}" isn't a Rocketry subteam. Use one of: ${teams.join(", ")}.`);
+}
+const board = teams
+    .map((team, order) => ({ team, order, count: pizzaLog.filter((e) => e.team === team && !e.paid).length }))
+    .sort((a, b) => b.count - a.count || a.order - b.order);
+const anyOwed = board.some((t) => t.count > 0);
 const plural = (n: number) => (n === 1 ? "pizza" : "pizzas");
-
-// One red pizza slice per pizza owed
-const slice = '<svg viewBox="0 0 20 24" width="20" height="24"><path d="M1 3 Q10 -1 19 3 L10 23 Z" fill="#FF3B2F" /><path d="M1 3 Q10 -1 19 3" stroke="#fff" stroke-width="3" fill="none" /><circle cx="8" cy="8" r="1.8" fill="#000" /><circle cx="12.5" cy="12" r="1.8" fill="#000" /><circle cx="9.5" cy="16" r="1.5" fill="#000" /></svg>';
 ---
 
 <Base title="Pizza — UBCO Aerospace" noindex>
-    <section class="grid-12 rule" style="padding-top: 72px; padding-bottom: 72px; row-gap: 40px">
+    <section class="grid-12 rule pizza-page" style="padding-top: 72px; padding-bottom: 72px; row-gap: 40px">
         <h1 class="display" style="grid-column: 1 / -1">Pizza.</h1>
-        {board.length === 0 ? (
-            <p class="lead" style="grid-column: 1 / span 8">Nobody owes pizza (yet).</p>
-        ) : (
-            <ol class="pizza-board" style="grid-column: 1 / -1">
-                {board.map((p, i) => (
-                    <li class:list={["pizza-row", { top: i === 0 }]}>
-                        <span class="pizza-rank">{i + 1}</span>
-                        <span class="pizza-name">{p.name}</span>
-                        <span class="pizza-slices" aria-hidden="true">
-                            {Array.from({ length: Math.min(p.count, 10) }, () => <Fragment set:html={slice} />)}
-                        </span>
-                        <span class="pizza-count">{p.count}<span class="sr-only"> {plural(p.count)} owed</span></span>
-                    </li>
-                ))}
-            </ol>
-        )}
+        {!anyOwed && <p class="lead" style="grid-column: 1 / span 8">Nobody owes pizza (yet).</p>}
+        <ol class="pizza-board" style="grid-column: 1 / span 6">
+            {board.map((t) => (
+                <li class="pizza-row">
+                    <span>{t.team}</span>
+                    <span class="pizza-count">{t.count}<span class="sr-only"> {plural(t.count)} owed</span></span>
+                </li>
+            ))}
+        </ol>
     </section>
 </Base>
 
 <style>
+    /* The picture fills the page under the header, darkened so the white text stays readable */
+    .pizza-page {
+        min-height: calc(100svh - 97px); box-sizing: border-box; align-content: start;
+        background:
+            linear-gradient(to right, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.45) 60%, rgba(0, 0, 0, 0.25)),
+            #000 url("/pizza/rabbit.jpg") 70% 45% / cover no-repeat;
+    }
     .pizza-board { margin: 0; padding: 0; list-style: none; }
     .pizza-row {
-        display: grid; grid-template-columns: 3ch minmax(0, 5fr) minmax(0, 5fr) 3ch; column-gap: 24px; align-items: center;
-        border-top: 1px solid var(--color-brand-red); padding: 20px 0;
+        display: flex; justify-content: space-between; gap: 24px;
+        border-top: 1px solid var(--color-brand-red); padding: 18px 0;
         font-size: clamp(24px, 2.8vw, 40px); font-weight: 700; letter-spacing: -0.02em;
     }
-    .pizza-row.top .pizza-rank { color: var(--color-brand-red); }
-    .pizza-rank, .pizza-count { font-variant-numeric: tabular-nums; }
-    .pizza-count { text-align: right; }
-    .pizza-slices { display: flex; flex-wrap: wrap; gap: 4px; }
-    .pizza-slices :global(svg) { display: block; }
+    .pizza-count { font-variant-numeric: tabular-nums; }
 
     @media (max-width: 760px) {
-        .pizza-row { grid-template-columns: 2ch minmax(0, 1fr) auto; column-gap: 12px; }
-        .pizza-slices { display: none; }
+        .pizza-page {
+            min-height: calc(100svh - 72px);
+            background:
+                linear-gradient(to bottom, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.55)),
+                #000 url("/pizza/rabbit.jpg") 60% 40% / cover no-repeat;
+        }
     }
 </style>
