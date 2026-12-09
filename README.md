@@ -395,10 +395,6 @@ about 800 px wide.
   `<video class="hero-clip">` lines in `src/pages/index.astro` and play top to
   bottom; to add one, copy a line. To change the 7 seconds, change the `7000`
   values in the hero script there. On phones the clips are cropped taller.
-- **Rocket fly-in:** the rocket glides in nose-first from the right (rises from
-  below on phones) when the page opens and each time it comes back after the
-  clips. The speed is `1.6s` and the wait `0.25s` in the `rocket-in` line of
-  `src/styles/global.css`.
 - **Hero headline ("We push the limits."):** two giant lines on computers
   ("We push" / "the limits."), four centred words on phones. The lines are in
   `src/pages/index.astro`; each `<br class="phone-only" />` is a line break that
