@@ -83,6 +83,12 @@ h1, h2, h3, h4, p, li, dt, dd { transition: color 0.15s; }
 .hero.show-clips .hero-clips::after { opacity: 1; }
 .hero-video { transition: opacity 0.8s ease; }
 .hero.show-clips .hero-video { opacity: 0; }
+/* The rocket flies in nose-first from the right when the page opens, and again each time it comes
+   back after the clips. On phones (upright rocket) it rises from below. Off for reduced motion. */
+.hero { overflow: clip; }
+html.anim .hero:not(.show-clips) .hero-video { animation: rocket-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; }
+@keyframes rocket-in { from { transform: translate(110vw, -50%); } to { transform: translate(0, -50%); } }
+@keyframes rocket-up { from { transform: translate(-50%, calc(-50% + 100svh)) rotate(-90deg); } to { transform: translate(-50%, -50%) rotate(-90deg); } }
 /* While the clips play, the headline shrinks to half size toward its bottom-left corner,
    so more of the footage shows */
 .hero-title { transform-origin: left bottom; transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1); }
@@ -280,6 +286,7 @@ h1, h2, h3, h4, p, li, dt, dd { transition: color 0.15s; }
         left: 50%; top: calc(100% - var(--rocket) / 2); width: var(--rocket);
         transform: translate(-50%, -50%) rotate(-90deg);
     }
+    html.anim .hero:not(.show-clips) .hero-video { animation-name: rocket-up; }
     .hero-sub { font-size: 20px !important; margin-top: 24px !important; }
     .hero-cta { margin-top: 28px !important; }
     .hero-cta .btn { flex: 1; text-align: center; padding-block: 18px; font-size: 17px; }
