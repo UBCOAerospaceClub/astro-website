@@ -67,6 +67,8 @@ h1, h2, h3, h4, p, li, dt, dd { transition: color 0.15s; }
 /* Layers, back to front: the red pattern, the clips (1), the headline (2), the rocket (3),
    then the subline and Join button (4) */
 .hero-sub, .hero-cta { z-index: 4; }
+/* The club arrow in the hero's top-left corner, in front of everything */
+.hero-arrow { position: absolute; top: 28px; left: 48px; width: 96px; height: auto; z-index: 4; image-rendering: auto; pointer-events: none; }
 /* The clips (launch, drone flight) fill the hero behind the headline. They are hidden until the script
    adds .show-clips to the hero; then the rocket fades out and one clip at a time (.on) fades in.
    A dark layer over the clips keeps the white text readable. */
@@ -267,6 +269,7 @@ h1, h2, h3, h4, p, li, dt, dd { transition: color 0.15s; }
     .hero { min-height: calc(100svh - 72px) !important; padding-top: 28px !important; padding-bottom: 32px !important; row-gap: 0 !important; }
     /* On a tall screen the clips are cropped; this keeps the launch's climbing rocket in view */
     .hero-clip-launch { object-position: 42% 50%; }
+    .hero-arrow { top: 20px; left: 20px; width: 72px; }
     /* On phones the poster turns on its side: four giant centred words, one per line, and the rocket
        stands upright (nose up) through the middle of all of them. Its length is the screen height minus
        the header, the subline and the button (about 290 px), so it runs from near the top of the hero

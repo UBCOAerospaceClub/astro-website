@@ -395,6 +395,9 @@ about 800 px wide.
   `<video class="hero-clip">` lines in `src/pages/index.astro` and play top to
   bottom; to add one, copy a line. To change the 7 seconds, change the `7000`
   values in the hero script there. On phones the clips are cropped taller.
+- **Hero arrow logo:** the small club arrow in the hero's top-left corner is
+  `public/media/logos/ubco-aerospace-arrow.png`. Its size is the `width` in the
+  `.hero-arrow` lines of `src/styles/global.css` (96 px on computers, 72 px on phones).
 - **Hero headline ("We push the limits."):** two giant lines on computers
   ("We push" / "the limits."), four centred words on phones. The lines are in
   `src/pages/index.astro`; each `<br class="phone-only" />` is a line break that
