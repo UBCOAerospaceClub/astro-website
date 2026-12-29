@@ -26,7 +26,7 @@ Every merge into `main` deploys the live site through `.github/workflows/deploy.
 - `src/pages/index.astro` — homepage. The lists `divisions`, `executives`, `featured` and `countdowns` are at the top.
 - `src/data/club.ts` — shared by several pages: `sponsors`, `sponsorPackage` (Google Drive link), `joinLink` (Rubric), `discordLink`, `email`.
 - `src/pages/pizza.astro` + `src/data/pizza.ts` — the hidden pizza tracker at `/pizza`: pizzas owed by each Rocketry subteam (miss a deadline, buy the team pizza). Deliberately silly and unbranded (no base layout, Comic Sans). Not linked anywhere and `noindex`; keep it that way.
-- `src/pages/sponsors.astro` — Sponsors page: the package link and sponsor logos (tiers live only in the package). `src/pages/join.astro` — Join page.
+- `src/pages/sponsors.astro` — Sponsors page: the package link and sponsor logos (`src/components/SponsorLists.astro`, shared with the homepage: platinum first and largest; tier names and amounts live only in the package). `src/pages/join.astro` — Join page.
 - `src/components/DivisionPage.astro` — the shared design of the UAV, Rocketry and Fixed Wing pages.
 - `src/pages/<division>/index.astro` — each division's text, hero picture and team leads.
 - `src/pages/<division>/projects/<project>/index.md` — one project page. Each one becomes a row on its division page.

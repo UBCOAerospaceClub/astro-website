@@ -1,0 +1,34 @@
+---
+// The sponsor logos, used on the homepage and the Sponsors page.
+// Platinum sponsors come first and largest; everyone else follows, slightly smaller, in tier order.
+// Only sponsors with a logo show. The list is in src/data/club.ts. The tier names are not shown on the site.
+import { sponsors } from "../data/club";
+
+interface Props {
+    /** A second copy of the lists, hidden from screen readers (for the moving strip on phones). */
+    copy?: boolean;
+}
+const { copy = false } = Astro.props;
+
+const order = ["platinum", "gold", "silver", "bronze", undefined];
+const sorted = sponsors.filter((s) => s.logo).sort(
+    (a, b) => order.indexOf(a.tier) - order.indexOf(b.tier) || a.name.localeCompare(b.name),
+);
+const groups = [
+    { large: true, list: sorted.filter((s) => s.tier === "platinum") },
+    { large: false, list: sorted.filter((s) => s.tier !== "platinum") },
+].filter((g) => g.list.length > 0);
+---
+
+{groups.map(({ large, list }) => (
+    <ul class:list={["sponsor-grid", { "sponsor-grid-large": large, "sponsor-copy": copy }]} style="grid-column: 1 / -1" aria-hidden={copy ? "true" : undefined}>
+        {list.map((s) => {
+            const inner = (
+                <span class="sponsor-tile">
+                    <img src={s.logo} alt={copy ? "" : s.name} loading="lazy" />
+                </span>
+            );
+            return <li>{s.href ? <a href={s.href} aria-label={`${s.name} (website)`} tabindex={copy ? -1 : undefined}>{inner}</a> : inner}</li>;
+        })}
+    </ul>
+))}

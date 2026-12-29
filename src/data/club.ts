@@ -10,14 +10,37 @@ export const email = "ubcoaerospace@gmail.com";
 // To update it, replace the file in Google Drive, or paste the new file's share link here.
 export const sponsorPackage = "https://drive.google.com/file/d/1wRdCmoValA3W_65WJqeZEdnktkkZuD4F/view?usp=sharing";
 
-// Sponsors, in alphabetical order. Logos are in public/sponsor-logos/ and show on a white band.
-// Add "href" to link a sponsor to its website. Without a logo, the sponsor's name shows instead.
-export const sponsors: { name: string; logo?: string; href?: string }[] = [
+// Sponsors. Platinum sponsors show first and largest; the rest follow, slightly smaller, in the
+// order gold, silver, bronze, no tier. Within a tier the page sorts them by name.
+// The tier is never written on the site. Logos are in public/sponsor-logos/ and show on a white band.
+// Add "href" to link a sponsor to its website. A sponsor without a logo stays hidden until you add one.
+export type SponsorTier = "platinum" | "gold" | "silver" | "bronze";
+export const sponsors: { name: string; tier?: SponsorTier; logo?: string; href?: string }[] = [
+    // Platinum: first and largest
+    { name: "Avmax", tier: "platinum", logo: "/sponsor-logos/avmax.jpg" },
+    { name: "Canada Rocket Company", tier: "platinum", logo: "/sponsor-logos/CanadaRocketCompany.png" },
+    { name: "Engineering Society", tier: "platinum", logo: "/sponsor-logos/EngineeringSociety.png" },
+    { name: "Microsoft", tier: "platinum" },
+    { name: "Porter Airlines", tier: "platinum", logo: "/sponsor-logos/PorterAirlines.png" },
+    { name: "UBC Professional Activities Fund", tier: "platinum", logo: "/sponsor-logos/UBCPAF.png" },
+    // Gold
+    { name: "Cribbit", tier: "gold", logo: "/sponsor-logos/Cribbit.png" },
+    { name: "GlentWorks Canada", tier: "gold", logo: "/sponsor-logos/GlentWorks.png" },
+    { name: "Stolairus", tier: "gold", logo: "/sponsor-logos/Stolairus.jpg" },
+    // Silver
+    { name: "Coast Ropes and Rescue", tier: "silver", logo: "/sponsor-logos/CoastRopesAndRescue.png" },
+    { name: "Rocky Mountain Motion Control", tier: "silver", logo: "/sponsor-logos/RockyMountainMotionControl.png" },
+    // Bronze
+    { name: "Fiber-Tek", tier: "bronze", logo: "/sponsor-logos/FiberTek.png" },
+    { name: "Fruity Chutes", tier: "bronze", logo: "/sponsor-logos/FruityChutes.png" },
+    { name: "Soller Composites", tier: "bronze", logo: "/sponsor-logos/SollerComposites.png" },
+    { name: "Wicks Aircraft", tier: "bronze", logo: "/sponsor-logos/WicksAircraft.png" },
+    // Tier not set yet
+    { name: "Pelican", logo: "/sponsor-logos/Pelican.png" },
+    // Earlier sponsors that are not on the 2027 list (no tier: shown last)
     { name: "Amrize", logo: "/sponsor-logos/Amrize.png" },
     { name: "ANSYS", logo: "/sponsor-logos/ANSYS.png" },
     { name: "Applied Industrial Technologies", logo: "/sponsor-logos/AppliedIndustrialTechnologies.jpg" },
-    { name: "avmax", logo: "/sponsor-logos/avmax.jpg" },
-    { name: "Coast Ropes and Rescue", logo: "/sponsor-logos/CoastRopesAndRescue.png" },
     { name: "Command Industries", logo: "/sponsor-logos/CommandIndustries.png" },
     { name: "Contrail Rockets", logo: "/sponsor-logos/ContrailRockets.jpg" },
     { name: "CubePilot", logo: "/sponsor-logos/Cubepilot_dark.png" },
@@ -32,8 +55,5 @@ export const sponsors: { name: string; logo?: string; href?: string }[] = [
     { name: "Rocket Propulsion Analysis", logo: "/sponsor-logos/RocketPropulsionAnalysis.png" },
     { name: "SEEBE", logo: "/sponsor-logos/SEEBE.png" },
     { name: "SKYTRAC", logo: "/sponsor-logos/SKYTRAC.png" },
-    { name: "SOE", logo: "/sponsor-logos/SOE.png" },
-    { name: "Stolairus", logo: "/sponsor-logos/Stolairus.jpg" },
     { name: "T-Motor", logo: "/sponsor-logos/tmotor.png" },
-    { name: "UBCPAF", logo: "/sponsor-logos/UBCPAF.png" },
 ];

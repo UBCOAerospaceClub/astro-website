@@ -173,7 +173,10 @@ h1, h2, h3, h4, p, li, dt, dd { transition: color 0.15s; }
 }
 .sponsor-tile img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; object-position: left center; }
 .sponsor-grid a:hover .sponsor-tile img { opacity: 0.7; }
-.sponsor-name { display: block; border-top: 1px solid var(--color-brand-red); padding: 12px 0 14px; font-size: 17px; }
+/* Platinum sponsors: three across and larger */
+.sponsor-grid-large { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 40px; }
+.sponsor-grid-large .sponsor-tile { height: 176px; }
+.sponsor-grid-large .sponsor-tile img { max-width: 88%; }
 /* On computers the track is invisible to the layout and the second copy of the list is hidden.
    On phones the track becomes the moving strip (see "Phones" below). */
 .sponsor-track { display: contents; }
@@ -313,7 +316,10 @@ h1, h2, h3, h4, p, li, dt, dd { transition: color 0.15s; }
     .sponsor-track li { flex: 0 0 auto; }
     .sponsor-tile { height: 56px; padding: 0; }
     .sponsor-tile img { width: auto; max-width: 140px; }
-    html.anim .sponsor-track { animation: sponsor-scroll 70s linear infinite; }
+    .sponsor-track .sponsor-grid { align-items: center; margin-bottom: 0; }
+    .sponsor-track .sponsor-grid-large .sponsor-tile { height: 80px; }
+    .sponsor-track .sponsor-grid-large .sponsor-tile img { max-width: 200px; }
+    html.anim .sponsor-track { animation: sponsor-scroll 105s linear infinite; }
     html.anim .sponsor-track:hover, html.anim .sponsor-track:active { animation-play-state: paused; }
     /* Without animation (reduced motion), the strip can be swiped instead */
     html:not(.anim) .sponsors-logos { overflow-x: auto; padding-inline: 20px !important; }

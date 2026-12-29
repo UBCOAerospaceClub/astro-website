@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/base.astro";
-import { sponsors, discordLink, email } from "../data/club";
+import SponsorLists from "../components/SponsorLists.astro";
+import { discordLink, email } from "../data/club";
 
 // The three divisions shown on the homepage.
 // logo (optional): a PNG in public/media/logos/, e.g. "/media/logos/uav.png". It shows instead of the name.
@@ -255,16 +256,8 @@ const countdowns = [
              (the second copy of the list only exists to make the strip loop without a gap). -->
         <div class="grid-12 sponsors-logos" style="padding-top: 48px; padding-bottom: 64px">
             <div class="sponsor-track">
-                {[false, true].map((copy) => (
-                    <ul class:list={["sponsor-grid", { "sponsor-copy": copy }]} style="grid-column: 1 / -1" aria-hidden={copy ? "true" : undefined}>
-                        {sponsors.map((s) => {
-                            const inner = s.logo
-                                ? <span class="sponsor-tile"><img src={s.logo} alt={copy ? "" : s.name} loading="lazy" /></span>
-                                : <span class="sponsor-name">{s.name}</span>;
-                            return <li>{s.href ? <a href={s.href} aria-label={`${s.name} (website)`} tabindex={copy ? -1 : undefined}>{inner}</a> : inner}</li>;
-                        })}
-                    </ul>
-                ))}
+                <SponsorLists />
+                <SponsorLists copy />
             </div>
         </div>
     </section>
