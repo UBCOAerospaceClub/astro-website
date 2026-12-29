@@ -3,6 +3,7 @@
 // The sponsor list, the email address and the sponsorship package link are in src/data/club.ts.
 // The sponsorship tiers are only in the package, not on this page.
 import Base from "../layouts/base.astro";
+import SponsorLists from "../components/SponsorLists.astro";
 import { sponsors, sponsorPackage, email } from "../data/club";
 
 ---
@@ -32,17 +33,10 @@ import { sponsors, sponsorPackage, email } from "../data/club";
     <section class="rule">
         <div class="grid-12" style="padding-top: 48px; padding-bottom: 40px">
             <h2 class="title-lg" style="grid-column: 1 / span 8">Our sponsors</h2>
-            <p class="hide-sm" style="grid-column: 10 / span 3; margin: 0; font-size: 15px; text-align: right; align-self: end">{sponsors.length} sponsors</p>
+            <p class="hide-sm" style="grid-column: 10 / span 3; margin: 0; font-size: 15px; text-align: right; align-self: end">{sponsors.filter((s) => s.logo).length} sponsors</p>
         </div>
         <div class="grid-12 sponsor-wall" style="padding-top: 48px; padding-bottom: 64px">
-            <ul class="sponsor-grid" style="grid-column: 1 / -1">
-                {sponsors.map((s) => {
-                    const inner = s.logo
-                        ? <span class="sponsor-tile"><img src={s.logo} alt={s.name} loading="lazy" /></span>
-                        : <span class="sponsor-name">{s.name}</span>;
-                    return <li>{s.href ? <a href={s.href} aria-label={`${s.name} (website)`}>{inner}</a> : inner}</li>;
-                })}
-            </ul>
+            <SponsorLists />
         </div>
     </section>
 
@@ -97,5 +91,7 @@ import { sponsors, sponsorPackage, email } from "../data/club";
         .touch-cta .btn { text-align: center; }
         .sponsor-wall .sponsor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
         .sponsor-wall .sponsor-tile { height: 80px; }
+        .sponsor-wall .sponsor-grid-large { grid-template-columns: minmax(0, 1fr); }
+        .sponsor-wall .sponsor-grid-large .sponsor-tile { height: 112px; }
     }
 </style>

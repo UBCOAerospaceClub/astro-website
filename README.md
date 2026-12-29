@@ -331,21 +331,25 @@ Both read the same list, so you only change it once.
 1. Put the sponsor's logo in the `public/sponsor-logos/` folder. A PNG works
    best. The logo shows on a white tile, so a dark or coloured logo is fine.
 2. Open `src/data/club.ts`.
-3. Find the list called `sponsors`. It is in alphabetical order.
-4. Add a new line in the right place, for example:
+3. Find the list called `sponsors`.
+4. Add a new line under the right tier, for example:
 
    ```
-   { name: "My Company", logo: "/sponsor-logos/MyCompany.png" },
+   { name: "My Company", tier: "gold", logo: "/sponsor-logos/MyCompany.png" },
    ```
+
+   The tier is `platinum`, `gold`, `silver` or `bronze`. Platinum sponsors show
+   first and largest. The rest follow, slightly smaller, in tier order. The page
+   sorts each tier by name, and never shows the tier itself.
 
 5. To link the logo to the sponsor's website, add `href`:
 
    ```
-   { name: "My Company", logo: "/sponsor-logos/MyCompany.png", href: "https://www.example.com/" },
+   { name: "My Company", tier: "gold", logo: "/sponsor-logos/MyCompany.png", href: "https://www.example.com/" },
    ```
 
-6. Save and check the preview. Without a `logo`, the sponsor's name shows as
-   text instead. To replace a logo, overwrite its file in `public/sponsor-logos/`
+6. Save and check the preview. A sponsor without a `logo` stays
+   hidden until you add one. To replace a logo, overwrite its file in `public/sponsor-logos/`
    with one of the same name, or change the path in the list.
 
 ### Task D — Add or change team leads
