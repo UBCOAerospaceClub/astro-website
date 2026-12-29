@@ -18,8 +18,8 @@ export type SponsorTier = "platinum" | "gold" | "silver" | "bronze";
 export const sponsors: { name: string; tier?: SponsorTier; logo?: string; href?: string }[] = [
     // Platinum: first and largest
     { name: "Avmax", tier: "platinum", logo: "/sponsor-logos/avmax.jpg" },
-    { name: "Canada Rocket Company", tier: "platinum" },
-    { name: "Engineering Society", tier: "platinum" },
+    { name: "Canada Rocket Company", tier: "platinum", logo: "/sponsor-logos/CanadaRocketCompany.png" },
+    { name: "Engineering Society", tier: "platinum", logo: "/sponsor-logos/EngineeringSociety.png" },
     { name: "Microsoft", tier: "platinum" },
     { name: "Porter Airlines", tier: "platinum", logo: "/sponsor-logos/PorterAirlines.png" },
     { name: "UBC Professional Activities Fund", tier: "platinum", logo: "/sponsor-logos/UBCPAF.png" },
@@ -55,6 +55,5 @@ export const sponsors: { name: string; tier?: SponsorTier; logo?: string; href?:
     { name: "Rocket Propulsion Analysis", logo: "/sponsor-logos/RocketPropulsionAnalysis.png" },
     { name: "SEEBE", logo: "/sponsor-logos/SEEBE.png" },
     { name: "SKYTRAC", logo: "/sponsor-logos/SKYTRAC.png" },
-    { name: "SOE", logo: "/sponsor-logos/SOE.png" },
     { name: "T-Motor", logo: "/sponsor-logos/tmotor.png" },
 ];
